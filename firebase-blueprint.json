@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "UserLearningProfile": {
+      "title": "UserLearningProfile",
+      "description": "Private individual learner progress across the 21-chapter Rust Book and 5-phase study roadmap.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the individual learner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the learner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120,
+          "description": "Verified email address of the learner (private to owner)."
+        },
+        "focusTrack": {
+          "type": "string",
+          "enum": [
+            "embedded-instrumentation",
+            "systems-core",
+            "async-networking",
+            "full-curriculum"
+          ],
+          "description": "Selected personal learning specialization track."
+        },
+        "readChapters": {
+          "type": "array",
+          "description": "List of completed Rust Book chapter numbers (1-21)."
+        },
+        "quizAnswers": {
+          "type": "object",
+          "description": "Map of chapter number strings to selected quiz option indices."
+        },
+        "completedTopicIds": {
+          "type": "array",
+          "description": "List of completed roadmap topic IDs."
+        },
+        "confidence": {
+          "type": "object",
+          "description": "Map of roadmap topic IDs to confidence levels."
+        },
+        "notes": {
+          "type": "object",
+          "description": "Map of roadmap topic IDs to personal study notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the learner profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last progress update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "focusTrack",
+        "readChapters",
+        "quizAnswers",
+        "completedTopicIds",
+        "confidence",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomMilestone": {
+      "title": "CustomMilestone",
+      "description": "User-authored custom study or microprocessor lab milestone under a learner's private roadmap.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique milestone identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the milestone owner."
+        },
+        "phaseId": {
+          "type": "string",
+          "enum": ["phase-1", "phase-2", "phase-3", "phase-4", "phase-5"],
+          "description": "Target roadmap phase identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Milestone title."
+        },
+        "hours": {
+          "type": "integer",
+          "description": "Estimated study hours (1-40)."
+        },
+        "drill": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Practice drill or lab exercise description."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the milestone was added."
+        }
+      },
+      "required": ["id", "ownerId", "phaseId", "title", "hours", "drill", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserLearningProfile" },
+      "description": "Private learning profile storing a single user's book chapters, quiz answers, roadmap progress, and study notes."
+    },
+    "/users/{userId}/customMilestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/CustomMilestone" },
+      "description": "Private custom study milestones owned by the individual learner."
+    }
+  }
+}

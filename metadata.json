@@ -1,0 +1,6 @@
+{
+  "name": "Rowan Mercer — Rust Systems Portfolio & Study Roadmap",
+  "description": "Systems engineering portfolio showcasing production Rust projects alongside an interactive study roadmap and ownership memory visualizer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
