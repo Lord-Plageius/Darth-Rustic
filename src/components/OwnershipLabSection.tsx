@@ -45,15 +45,15 @@ export function OwnershipLabSection() {
   const getSlotStateLabel = (state: string) => {
     switch (state) {
       case 'owned':
-        return 'Unique Owner';
+        return 'Owner';
       case 'moved':
-        return 'Moved / Invalid';
+        return 'Moved / Empty';
       case 'borrowed-shared':
-        return 'Shared (&T)';
+        return 'Reading (&)';
       case 'borrowed-mut':
-        return 'Exclusive (&mut T)';
+        return 'Editing (&mut)';
       case 'dropped':
-        return 'Expired (NLL)';
+        return 'Finished';
       default:
         return state;
     }
@@ -73,17 +73,17 @@ export function OwnershipLabSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-amber-400 mb-2">
-              04. Interactive Memory &amp; Register Lab
+              05. Visual Memory Playground
             </p>
             <h2
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white"
               style={{ textWrap: 'balance' }}
             >
-              Ownership &amp; Borrow Checker Visualizer
+              See how Rust thinks about memory, step by step
             </h2>
             <p className="text-sm leading-relaxed text-slate-300 mt-3">
-              Step through Rust execution line by line to inspect stack descriptors, heap buffers,
-              Non-Lexical Lifetimes, and how shared thread ownership protects instrumentation data.
+              Click Step Forward to watch what happens line by line. You can even test a broken
+              example to see why Rust protects you before your code runs.
             </p>
           </div>
 

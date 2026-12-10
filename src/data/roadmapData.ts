@@ -27,37 +27,37 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
   {
     id: 'phase-1',
     index: '01',
-    title: 'Foundations & Tooling',
-    subtitle: 'Cargo, algebraic data types, deterministic error handling, and benchmark harnesses',
-    targetOutcome: 'Ship well-structured CLI crates with zero clippy warnings and criterion benchmarks.',
+    title: 'First Steps with Rust',
+    subtitle: 'Installing Cargo, variables, loops, decisions, and your very first tests',
+    targetOutcome: 'Feel comfortable writing and running small Rust programs in your terminal.',
   },
   {
     id: 'phase-2',
     index: '02',
-    title: 'Ownership, Borrowing & Lifetimes',
-    subtitle: 'Move semantics, borrow checker rules, lifetime elision, and smart pointers',
-    targetOutcome: 'Reason fluidly about stack vs heap layout and zero-copy borrowed APIs.',
+    title: 'How Rust Manages Memory',
+    subtitle: 'Understanding ownership, borrowing with "&", lists (Vec), and Option/Result',
+    targetOutcome: 'Read compiler hints calmly and lend variables without copying everything.',
   },
   {
     id: 'phase-3',
     index: '03',
-    title: 'Traits, Generics & Type-State',
-    subtitle: 'Monomorphization, trait objects, associated types, and declarative/proc macros',
-    targetOutcome: 'Encode domain invariants directly into types so invalid states fail to compile.',
+    title: 'Organizing Code with Structs & Traits',
+    subtitle: 'Custom data containers, modules across files, and shared behavior',
+    targetOutcome: 'Model lab sensors and instruments cleanly across tidy project files.',
   },
   {
     id: 'phase-4',
     index: '04',
-    title: 'Concurrency & Async Runtimes',
-    subtitle: 'Send/Sync bounds, atomics, Pin/Waker futures, and Tokio backpressure patterns',
-    targetOutcome: 'Design deadlock-free multi-threaded services with bounded memory under load.',
+    title: 'Doing Multiple Things Safely',
+    subtitle: 'Threads, channels, sharing a Mutex, and gentle async/await basics',
+    targetOutcome: 'Read sensors and update displays or logs at the same time without crashes.',
   },
   {
     id: 'phase-5',
     index: '05',
-    title: 'Systems, FFI & Unsafe Invariants',
-    subtitle: 'Raw pointers, Stacked Borrows, C FFI, no_std targets, and Miri/flamegraph profiling',
-    targetOutcome: 'Wrap minimal unsafe primitives in sound safe abstractions verified with Miri.',
+    title: 'Microprocessors & Hardware Labs',
+    subtitle: 'Talking to pins, small unsafe wrappers, C libraries, and simple profiling',
+    targetOutcome: 'Connect your Rust knowledge directly to UoN microprocessor lab boards.',
   },
 ];
 
@@ -67,80 +67,73 @@ export const INITIAL_ROADMAP_TOPICS: RoadmapTopic[] = [
     id: 'cargo-workspaces',
     phaseId: 'phase-1',
     code: '1.1',
-    title: 'Cargo Workspaces, Profiles & Feature Flags',
-    hours: 4,
-    concepts: ['workspace.dependencies', 'additive features', 'LTO & codegen-units'],
-    objective: 'Structure multi-crate repositories with shared dependency versions and clean feature gates.',
-    productionWhy: 'Prevents dependency version drift and allows core #[no_std] libraries to remain decoupled from CLI or server binaries.',
-    resource: 'The Cargo Book — Workspaces & Features',
-    practiceDrill: 'Split a single binary project into crates/core (library) and crates/cli (binary) sharing workspace lints.',
-    codeSnippet: `[workspace]
-members = ["crates/core", "crates/cli"]
-resolver = "2"
-
-[workspace.lints.rust]
-unsafe_op_in_unsafe_fn = "deny"`,
+    title: 'Install Rust & Run "Hello, world!" with Cargo',
+    hours: 2,
+    concepts: ['rustup', 'cargo new', 'cargo run'],
+    objective: 'Install Rust and create your first working project folder in two terminal commands.',
+    productionWhy: 'Cargo handles compiling, formatting, and downloading packages so you never fight Makefiles.',
+    resource: 'The Rust Book — Chapter 1',
+    practiceDrill: 'Run "cargo new hello_uon" and print your name and course title.',
+    codeSnippet: `fn main() {
+    println!("Hello from Microprocessor Lab!");
+}`,
   },
   {
     id: 'enums-pattern-matching',
     phaseId: 'phase-1',
     code: '1.2',
-    title: 'Algebraic Data Types & Exhaustive Matching',
-    hours: 5,
-    concepts: ['tagged unions', 'Option / Result combinators', 'let-else'],
-    objective: 'Model domain states with enums carrying variant-specific data and match exhaustively.',
-    productionWhy: 'Eliminates null pointer dereferences and forces every new protocol state to be handled at every call site.',
-    resource: 'The Rust Programming Language Ch. 6',
-    practiceDrill: 'Write a JSON token parser using enums and let-else without unwrap().',
-    codeSnippet: `enum Frame {
-    Data { stream_id: u32, payload: Vec<u8> },
-    Ping(u64),
-    GoAway { code: u16 },
-}
-
-fn handle(frame: Frame) {
-    let Frame::Data { stream_id, payload } = frame else { return };
-    println!("stream {stream_id}: {} bytes", payload.len());
+    title: 'Variables, "mut", Numbers & Loops',
+    hours: 3,
+    concepts: ['let vs let mut', 'u16 / f32', 'for loops'],
+    objective: 'Know when to add "mut" so a variable can change, and repeat steps with a clean for loop.',
+    productionWhy: 'Microprocessor values use exact sizes like u8 and u16; Rust stops accidental changes automatically.',
+    resource: 'The Rust Book — Chapters 2 & 3',
+    practiceDrill: 'Write a 5-step loop that adds 100 mV each step and prints the total.',
+    codeSnippet: `fn main() {
+    let mut millivolts: u16 = 0;
+    for step in 1..=5 {
+        millivolts += 100;
+        println!("Step {step}: {millivolts} mV");
+    }
 }`,
   },
   {
     id: 'error-architecture',
     phaseId: 'phase-1',
     code: '1.3',
-    title: 'Error Architecture: thiserror vs anyhow',
-    hours: 4,
-    concepts: ['std::error::Error', '#[from] conversions', 'context chains'],
-    objective: 'Design typed library errors for callers to match on, and contextual error reports at application boundaries.',
-    productionWhy: 'Lets downstream libraries inspect exact failure variants while giving operators clean backtraces in logs.',
-    resource: 'Rust Design Patterns — Error Handling',
-    practiceDrill: 'Create a StorageError enum with thiserror and wrap I/O failures with file-path context.',
-    codeSnippet: `#[derive(Debug, thiserror::Error)]
-pub enum ConfigError {
-    #[error("failed reading config file {path}")]
-    Io { path: String, #[source] source: std::io::Error },
-    #[error("port {0} is out of valid range")]
-    InvalidPort(u16),
+    title: 'Choices with Enums & Safe Results',
+    hours: 3,
+    concepts: ['enum', 'match', 'Option / Result'],
+    objective: 'List fixed choices with enum and check every case safely using match.',
+    productionWhy: 'Replaces confusing magic numbers (like -1 or 999) with clear, readable words.',
+    resource: 'The Rust Book — Chapters 6 & 9',
+    practiceDrill: 'Create a Light enum (Red, Yellow, Green) and print what each color means.',
+    codeSnippet: `enum Light { Red, Yellow, Green }
+
+fn action(signal: Light) {
+    match signal {
+        Light::Red => println!("Stop"),
+        Light::Yellow => println!("Ready"),
+        Light::Green => println!("Go"),
+    }
 }`,
   },
   {
     id: 'testing-criterion',
     phaseId: 'phase-1',
     code: '1.4',
-    title: 'Unit Tests, Doc-Tests & Criterion Benchmarks',
-    hours: 5,
-    concepts: ['#[cfg(test)]', 'property testing', 'criterion::black_box'],
-    objective: 'Build repeatable test suites and statistically sound microbenchmarks that defeat dead-code elimination.',
-    productionWhy: 'Catches performance regressions before merge and keeps README code examples compiled in CI.',
-    resource: 'Criterion.rs User Guide',
-    practiceDrill: 'Benchmark Vec::with_capacity vs unallocated push across 10,000 items using criterion.',
-    codeSnippet: `fn bench_alloc(c: &mut criterion::Criterion) {
-    c.bench_function("vec_prealloc_10k", |b| {
-        b.iter(|| {
-            let mut v = Vec::with_capacity(10_000);
-            for i in 0..10_000 { v.push(criterion::black_box(i)); }
-            v
-        });
-    });
+    title: 'Check Your Math with Simple Tests',
+    hours: 2,
+    concepts: ['#[test]', 'assert_eq!', 'cargo test'],
+    objective: 'Write a 3-line test to make sure your formulas always give the right answer.',
+    productionWhy: 'Lets you check sensor math on your laptop in one second before flashing hardware.',
+    resource: 'The Rust Book — Chapter 11',
+    practiceDrill: 'Write a function that doubles a voltage and verify it with assert_eq!.',
+    codeSnippet: `fn double(v: u16) -> u16 { v * 2 }
+
+#[test]
+fn check_double() {
+    assert_eq!(double(5), 10);
 }`,
   },
 
@@ -149,95 +142,85 @@ pub enum ConfigError {
     id: 'move-copy-layout',
     phaseId: 'phase-2',
     code: '2.1',
-    title: 'Stack Frames, Heap Buffers & Move Semantics',
-    hours: 6,
-    concepts: ['Copy vs Move', 'Drop order', 'size_of::<T>()'],
-    objective: 'Trace byte-for-byte what happens on stack vs heap when values are moved, cloned, or dropped.',
-    productionWhy: 'Explains why Rust needs no garbage collector and how RAII deterministically closes sockets and files.',
-    resource: 'The Rustonomicon — Ownership & Drops',
-    practiceDrill: 'Inspect std::mem::size_of for String, Vec<u8>, Option<&u64>, and Box<dyn Trait>.',
-    codeSnippet: `let s1 = String::from("ferrum"); // 24-byte stack header -> heap buffer
-let s2 = s1; // shallow bitwise copy of ptr/len/cap; s1 invalidated
-// println!("{s1}"); // E0382: borrow of moved value`,
+    title: 'Copying Numbers vs Moving Text',
+    hours: 3,
+    concepts: ['Copy numbers', 'Moving String', 'Automatic cleanup'],
+    objective: 'See why small numbers copy automatically while larger text transfers to one owner at a time.',
+    productionWhy: 'This is how Rust prevents memory leaks without needing a slow garbage collector.',
+    resource: 'The Rust Book — Chapter 4.1',
+    practiceDrill: 'Try assigning one String to another and read the helpful compiler hint if you print the old one.',
+    codeSnippet: `let a = 10;
+let b = a; // Numbers copy easily!
+
+let text1 = String::from("Lab");
+let text2 = text1.clone(); // Use .clone() if you need two copies`,
   },
   {
     id: 'borrow-checker-nll',
     phaseId: 'phase-2',
     code: '2.2',
-    title: 'Aliasing XOR Mutability & Non-Lexical Lifetimes',
-    hours: 6,
-    concepts: ['&T vs &mut T', 'NLL regions', 'reborrowing'],
-    objective: 'Internalize why Rust forbids simultaneous shared and exclusive references and how NLL ends borrows at last use.',
-    productionWhy: 'Prevents iterator invalidation and data races at compile time without runtime reference checks.',
-    resource: 'Jon Gjengset — Rust for Rustaceans Ch. 1',
-    practiceDrill: 'Refactor a struct method taking &mut self into split-field borrows so callers can mutate disjoint fields.',
-    codeSnippet: `let mut buf = vec![10, 20, 30];
-let first = &buf[0];
-println!("{first}"); // last use of shared borrow
-buf.push(40);        // NLL allows &mut borrow immediately after`,
+    title: 'Borrowing Safely with "&" and "&mut"',
+    hours: 4,
+    concepts: ['&read', '&mut edit', 'Sharing rules'],
+    objective: 'Lend a variable to a function with "&" so it can read it and hand it back.',
+    productionWhy: 'Stops two parts of your program from accidentally changing the same data at the same time.',
+    resource: 'The Rust Book — Chapter 4.2',
+    practiceDrill: 'Write a function taking &String to count how many letters are inside without taking ownership.',
+    codeSnippet: `fn print_len(word: &String) {
+    println!("Length is {}", word.len());
+}
+
+fn main() {
+    let label = String::from("ADC_CH1");
+    print_len(&label); // Still yours after!
+}`,
   },
   {
     id: 'lifetimes-elision',
     phaseId: 'phase-2',
     code: '2.3',
-    title: 'Generic Lifetimes, Elision & Variance',
-    hours: 7,
-    concepts: ['\'a parameters', 'elision rules', '\'static bounds'],
-    objective: 'Connect output reference lifetimes to input borrows and understand covariance vs invariance.',
-    productionWhy: 'Unlocks zero-copy parsers, iterators, and database page guards without cloning strings.',
-    resource: 'Common Rust Lifetime Misconceptions (pretzelhammer)',
-    practiceDrill: 'Write a StrSplit<\'haystack, \'delim> iterator yielding borrowed &\'haystack str slices.',
-    codeSnippet: `pub struct LineParser<'a> {
-    remaining: &'a str,
-}
-
-impl<'a> LineParser<'a> {
-    pub fn next_line(&mut self) -> Option<&'a str> {
-        let (head, tail) = self.remaining.split_once('\n')?;
-        self.remaining = tail;
-        Some(head)
-    }
-}`,
+    title: 'String Slices (&str) & Simple Lifetimes',
+    hours: 3,
+    concepts: ['&str views', 'Array slices &[u8]', 'Valid references'],
+    objective: 'Look at part of a string or array without copying any bytes.',
+    productionWhy: 'Handy for grabbing the first 4 characters of a serial message quickly.',
+    resource: 'The Rust Book — Chapters 4.3 & 10.3',
+    practiceDrill: 'Take a slice &readings[0..3] from an array of 6 numbers and print it.',
+    codeSnippet: `let msg = String::from("TEMP:24C");
+let tag = &msg[0..4]; // Just points to "TEMP"
+println!("Tag: {tag}");`,
   },
   {
     id: 'smart-pointers',
     phaseId: 'phase-2',
     code: '2.4',
-    title: 'Smart Pointers: Box, Rc, Arc, Cell & RefCell',
-    hours: 6,
-    concepts: ['Deref coercion', 'interior mutability', 'Weak cycles'],
-    objective: 'Select the lowest-overhead ownership primitive when shared ownership or interior mutation is required.',
-    productionWhy: 'Avoids reaching for Arc<Mutex<T>> everywhere when Cell, Borrowed slices, or Rc suffice.',
-    resource: 'The Rust Programming Language Ch. 15',
-    practiceDrill: 'Build a small parent-child tree using Rc<RefCell<Node>> and Weak<RefCell<Node>> with zero memory leaks.',
-    codeSnippet: `use std::cell::Cell;
-
-struct Metrics {
-    cache_hits: Cell<u64>, // Copy value mutated through &self
-}
-
-impl Metrics {
-    fn record_hit(&self) {
-        self.cache_hits.set(self.cache_hits.get() + 1);
-    }
+    title: 'Lists (Vec) & Dictionaries (HashMap)',
+    hours: 3,
+    concepts: ['Vec::new()', '.push()', 'HashMap'],
+    objective: 'Store growing lists of readings in a Vec and look up names in a HashMap.',
+    productionWhy: 'Used in almost every Rust program for collecting logs and mapping pin labels.',
+    resource: 'The Rust Book — Chapter 8',
+    practiceDrill: 'Create a Vec<u16>, push 4 numbers into it, and loop over them with "for n in &list".',
+    codeSnippet: `let mut volts = vec![3300, 3290, 3310];
+volts.push(3305);
+for v in &volts {
+    println!("{v} mV");
 }`,
   },
   {
     id: 'iterators-closures',
     phaseId: 'phase-2',
     code: '2.5',
-    title: 'Zero-Cost Iterators & Fn / FnMut / FnOnce',
-    hours: 5,
-    concepts: ['Iterator fusion', 'closure capture modes', 'FromIterator'],
-    objective: 'Chain lazy iterator adapters that compile down to tight bounds-check-free loops.',
-    productionWhy: 'Replaces intermediate Vec allocations with single-pass streaming pipelines.',
-    resource: 'The Rust Programming Language Ch. 13',
-    practiceDrill: 'Implement a custom Iterator with size_hint() and fold() specialization.',
-    codeSnippet: `let checksum: u64 = packets
-    .iter()
-    .filter(|p| p.is_valid())
-    .map(|p| p.payload_len as u64)
-    .sum();`,
+    title: 'Short Loops with Iterators (.map & .filter)',
+    hours: 3,
+    concepts: ['.iter()', '.filter()', '.sum()'],
+    objective: 'Filter and add up lists in a few clean lines instead of writing long manual loops.',
+    productionWhy: 'Makes cleaning up noisy sensor readings super short and bug-free.',
+    resource: 'The Rust Book — Chapter 13',
+    practiceDrill: 'Use .iter().filter(|&&x| x > 10) on an array of numbers.',
+    codeSnippet: `let nums = [5, 12, 8, 20];
+let total: i32 = nums.iter().filter(|&&x| x > 10).sum();
+println!("Sum above 10: {total}");`,
   },
 
   // Phase 3
@@ -245,71 +228,70 @@ impl Metrics {
     id: 'static-dynamic-dispatch',
     phaseId: 'phase-3',
     code: '3.1',
-    title: 'Static vs Dynamic Dispatch (impl Trait vs dyn Trait)',
-    hours: 6,
-    concepts: ['monomorphization', 'vtables', 'dyn compatibility'],
-    objective: 'Weigh binary size and compile times against vtable indirection and heterogeneous collections.',
-    productionWhy: 'Keeps hot inner loops inlined while allowing plugin registries and middleware stacks to stay flexible.',
-    resource: 'Crust of Rust: Dispatch and Fat Pointers',
-    practiceDrill: 'Convert a generic storage backend into a Box<dyn StorageEngine> plugin trait and measure compile times.',
-    codeSnippet: `pub trait Compressor: Send + Sync {
-    fn compress(&self, input: &[u8]) -> Vec<u8>;
-}
+    title: 'Grouping Data in Structs & Methods',
+    hours: 3,
+    concepts: ['struct', 'impl', '&self'],
+    objective: 'Bundle related fields into one clean struct and give it helper methods.',
+    productionWhy: 'Keeps sensor data, calibration numbers, and pin numbers neatly together.',
+    resource: 'The Rust Book — Chapter 5',
+    practiceDrill: 'Create a Battery struct with millivolts and a method is_low(&self) -> bool.',
+    codeSnippet: `struct Battery { mv: u16 }
 
-// Dynamic dispatch via fat pointer (data ptr + vtable ptr)
-pub fn register(codecs: &mut Vec<Box<dyn Compressor>>, c: Box<dyn Compressor>) {
-    codecs.push(c);
+impl Battery {
+    fn is_low(&self) -> bool { self.mv < 3200 }
 }`,
   },
   {
     id: 'associated-types-blanket',
     phaseId: 'phase-3',
     code: '3.2',
-    title: 'Associated Types, Blanket Impls & Orphan Rules',
-    hours: 5,
-    concepts: ['type Output', 'Newtype wrapper', 'extension traits'],
-    objective: 'Decide when a trait needs generic parameters vs associated types, and bypass orphan rules cleanly with newtypes.',
-    productionWhy: 'Produces ergonomic library traits like Iterator and Tower Service without turbofish clutter.',
-    resource: 'Rust for Rustaceans Ch. 2 — Types',
-    practiceDrill: 'Write an extension trait SliceExt implemented for all [T] where T: Ord.',
-    codeSnippet: `pub trait Service<Request> {
-    type Response;
-    type Error;
-    fn call(&mut self, req: Request) -> Result<Self::Response, Self::Error>;
+    title: 'Sharing Abilities with Traits',
+    hours: 4,
+    concepts: ['trait', 'impl Trait for Struct', 'Shared functions'],
+    objective: 'Define a shared trait so different structs can answer the same method name.',
+    productionWhy: 'Lets your dashboard read from two completely different sensor types the same way.',
+    resource: 'The Rust Book — Chapter 10.2',
+    practiceDrill: 'Make a ReadValue trait and implement it on TempSensor and LightSensor.',
+    codeSnippet: `trait ReadValue {
+    fn read(&self) -> f32;
+}
+
+struct TempSensor;
+impl ReadValue for TempSensor {
+    fn read(&self) -> f32 { 25.4 }
 }`,
   },
   {
     id: 'type-state-pattern',
     phaseId: 'phase-3',
     code: '3.3',
-    title: 'Type-State & Builder Patterns for API Safety',
-    hours: 5,
-    concepts: ['PhantomData<S>', 'zero-sized states', 'sealed traits'],
-    objective: 'Encode state machine transitions into type parameters so illegal method sequences cannot compile.',
-    productionWhy: 'Makes misconfigured clients, uncommitted transactions, and unverified tokens impossible at compile time.',
-    resource: 'Cliffle — The Typestate Pattern in Rust',
-    practiceDrill: 'Model a Connection<Disconnected> -> Connection<Connected> -> Connection<Authenticated> client.',
-    codeSnippet: `pub struct Client<State> {
-    fd: i32,
-    _state: core::marker::PhantomData<State>,
-}
-// Only Client<Ready> exposes send_frame()`,
+    title: 'Splitting Code Across Files (Modules)',
+    hours: 3,
+    concepts: ['mod', 'pub', 'use'],
+    objective: 'Organize bigger programs into tidy separate files instead of one huge file.',
+    productionWhy: 'Makes team lab projects much easier to read and share.',
+    resource: 'The Rust Book — Chapter 7',
+    practiceDrill: 'Move one helper function into src/helpers.rs and call it from src/main.rs.',
+    codeSnippet: `// In src/main.rs
+mod helpers;
+
+fn main() {
+    helpers::greet();
+}`,
   },
   {
     id: 'macros-metaprogramming',
     phaseId: 'phase-3',
     code: '3.4',
-    title: 'Declarative (macro_rules!) & Derive Proc Macros',
-    hours: 7,
-    concepts: ['hygiene', 'TT munchers', 'syn / quote'],
-    objective: 'Eliminate repetitive boilerplate with hygienic declarative macros and inspect ASTs with syn.',
-    productionWhy: 'Powers serde, clap, and tokio::select! while keeping generated code type-checked by rustc.',
-    resource: 'The Little Book of Rust Macros',
-    practiceDrill: 'Build a macro_rules! helper that generates From<Error> impls and a tiny #[derive(Describe)] macro.',
-    codeSnippet: `macro_rules! count_items {
-    () => { 0usize };
-    ($head:expr $(, $tail:expr)*) => { 1usize + count_items!($($tail),*) };
-}`,
+    title: 'Using Community Packages from Crates.io',
+    hours: 3,
+    concepts: ['Cargo.toml', 'cargo add', 'crates.io'],
+    objective: 'Add helpful open-source packages (like rand or serde) using "cargo add".',
+    productionWhy: 'Saves hours by reusing tested libraries built by the Rust community.',
+    resource: 'The Rust Book — Chapters 2 & 14',
+    practiceDrill: 'Run "cargo add rand" in a test project and print a random number from 1 to 10.',
+    codeSnippet: `// After running: cargo add rand
+// You can generate test values easily for simulations!`,
   },
 
   // Phase 4
@@ -317,94 +299,85 @@ pub fn register(codecs: &mut Vec<Box<dyn Compressor>>, c: Box<dyn Compressor>) {
     id: 'send-sync-threads',
     phaseId: 'phase-4',
     code: '4.1',
-    title: 'Send, Sync & Thread-Safe Shared State',
-    hours: 6,
-    concepts: ['Send vs Sync markers', 'scoped threads', 'RwLock vs Mutex'],
-    objective: 'Understand how marker traits prove thread safety across thread::scope and Arc boundaries.',
-    productionWhy: 'Guarantees freedom from data races across multi-core pipelines.',
-    resource: 'Rust Atomics and Locks Ch. 1 (Mara Bos)',
-    practiceDrill: 'Process chunks of a slice in parallel using std::thread::scope without Arc.',
-    codeSnippet: `let mut scores = [10, 20, 30, 40];
-std::thread::scope(|s| {
-    let (left, right) = scores.split_at_mut(2);
-    s.spawn(|| left.iter_mut().for_each(|x| *x *= 2));
-    s.spawn(|| right.iter_mut().for_each(|x| *x += 5));
-});`,
+    title: 'Running Two Tasks at Once with Threads',
+    hours: 4,
+    concepts: ['thread::spawn', 'join()', 'Parallel work'],
+    objective: 'Start a background worker thread and wait for it to finish cleanly.',
+    productionWhy: 'Lets your app listen to hardware and update the screen simultaneously.',
+    resource: 'The Rust Book — Chapter 16.1',
+    practiceDrill: 'Spawn a thread that prints 1..=3 while the main thread prints A..=C.',
+    codeSnippet: `use std::thread;
+
+let handle = thread::spawn(|| {
+    println!("Hello from worker thread!");
+});
+handle.join().unwrap();`,
   },
   {
     id: 'atomics-memory-ordering',
     phaseId: 'phase-4',
     code: '4.2',
-    title: 'Atomics, Memory Ordering & Lock-Free Primitives',
-    hours: 8,
-    concepts: ['Relaxed', 'Acquire / Release', 'SeqCst & compare_exchange'],
-    objective: 'Establish happens-before edges between threads using Acquire/Release loads and stores.',
-    productionWhy: 'Critical for low-latency metrics, ring buffers, and epoch reclamation without OS mutex contention.',
-    resource: 'Rust Atomics and Locks Ch. 3',
-    practiceDrill: 'Implement a basic SpinLock<T> and test its concurrent interleavings with loom.',
-    codeSnippet: `ready.store(true, Ordering::Release);
-// Another thread:
-if ready.load(Ordering::Acquire) {
-    // All writes before Release are guaranteed visible here
-}`,
+    title: 'Sending Data Between Threads with Channels',
+    hours: 4,
+    concepts: ['mpsc::channel', 'tx.send()', 'rx.recv()'],
+    objective: 'Pass sensor readings safely from one thread to another using a channel.',
+    productionWhy: 'No shared-memory bugs because ownership moves cleanly down the channel.',
+    resource: 'The Rust Book — Chapter 16.2',
+    practiceDrill: 'Send three text messages from a spawned thread and print them in main.',
+    codeSnippet: `use std::sync::mpsc;
+let (tx, rx) = mpsc::channel();
+tx.send("Sample ready").unwrap();
+println!("{}", rx.recv().unwrap());`,
   },
   {
     id: 'futures-pin-waker',
     phaseId: 'phase-4',
     code: '4.3',
-    title: 'Futures, Pin<T>, Poll & Waker Internals',
-    hours: 8,
-    concepts: ['Future::poll', 'self-referential structs', 'Unpin'],
-    objective: 'Demystify what async/await desugars into and why Pin prevents moving self-referential futures in memory.',
-    productionWhy: 'Essential when implementing custom AsyncRead/AsyncWrite streams or debugging Pin projection errors.',
-    resource: 'Crust of Rust: async/await & Pinning',
-    practiceDrill: 'Write a manual DelayFuture implementing Future<Output = ()> with a background timer thread calling Waker::wake().',
-    codeSnippet: `impl Future for YieldNow {
-    type Output = ();
-    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        if self.yielded { Poll::Ready(()) } else {
-            self.yielded = true;
-            cx.waker().wake_by_ref();
-            Poll::Pending
-        }
-    }
+    title: 'Sharing One Variable Safely with Arc & Mutex',
+    hours: 4,
+    concepts: ['Mutex::new', 'Arc::clone', '.lock()'],
+    objective: 'Use a lock (Mutex) so two threads take turns updating a shared counter without overwriting each other.',
+    productionWhy: 'Prevents scrambled numbers when multiple tasks log into one total.',
+    resource: 'The Rust Book — Chapter 16.3',
+    practiceDrill: 'Wrap a counter u32 in Mutex::new(0), lock it, add 1, and print the result.',
+    codeSnippet: `use std::sync::Mutex;
+
+let counter = Mutex::new(0);
+{
+    let mut num = counter.lock().unwrap();
+    *num += 1;
 }`,
   },
   {
     id: 'tokio-patterns',
     phaseId: 'phase-4',
     code: '4.4',
-    title: 'Tokio Runtime, Cancellation Safety & Graceful Shutdown',
-    hours: 7,
-    concepts: ['select! cancellation', 'CancellationToken', 'spawn_blocking'],
-    objective: 'Prevent dropped futures inside tokio::select! from losing buffered bytes and coordinate clean shutdowns.',
-    productionWhy: 'Separates toy async demos from resilient production servers that drain in-flight requests cleanly.',
-    resource: 'Tokio Docs — Graceful Shutdown & Select',
-    practiceDrill: 'Build an echo server with CancellationToken and WaitGroup draining active connections on SIGINT.',
-    codeSnippet: `tokio::select! {
-    _ = shutdown.cancelled() => break,
-    res = listener.accept() => {
-        let (socket, _) = res?;
-        tokio::spawn(handle_conn(socket, shutdown.clone()));
-    }
+    title: 'Waiting Without Freezing (async / .await)',
+    hours: 4,
+    concepts: ['async fn', '.await', 'Non-blocking timers'],
+    objective: 'Understand how async functions pause while waiting for timers or network replies.',
+    productionWhy: 'Lets a microcontroller or server juggle several waiting tasks at once.',
+    resource: 'The Rust Book — Chapter 17',
+    practiceDrill: 'Read Chapter 17 and trace how .await lets another task run during a delay.',
+    codeSnippet: `async fn wait_for_button() {
+    println!("Checking button without blocking other tasks...");
 }`,
   },
   {
     id: 'backpressure-queues',
     phaseId: 'phase-4',
     code: '4.5',
-    title: 'Bounded Channels, Semaphores & Backpressure',
-    hours: 5,
-    concepts: ['mpsc::channel(cap)', 'Semaphore permits', 'actor pattern'],
-    objective: 'Bound memory growth under traffic spikes by propagating backpressure from slow consumers to producers.',
-    productionWhy: 'Unbounded queues turn transient downstream slowdowns into catastrophic out-of-memory crashes.',
-    resource: 'Alice Ryhl — Actors with Tokio',
-    practiceDrill: 'Rate-limit concurrent outbound HTTP tasks using tokio::sync::Semaphore::acquire_owned.',
-    codeSnippet: `let permit = semaphore.clone().acquire_owned().await?;
-tokio::spawn(async move {
-    let _permit = permit; // released automatically when task completes
-    process_job().await;
-});`,
+    title: 'Build a Simple Local TCP Server',
+    hours: 4,
+    concepts: ['TcpListener', 'Incoming connections', 'Localhost'],
+    objective: 'Open a local network port and print a message whenever a browser connects.',
+    productionWhy: 'Lets you view live lab sensor stats in a browser on your laptop.',
+    resource: 'The Rust Book — Chapter 21',
+    practiceDrill: 'Bind 127.0.0.1:7878 and open http://127.0.0.1:7878 in your browser.',
+    codeSnippet: `use std::net::TcpListener;
+
+let listener = TcpListener::bind("127.0.0.1:7878").unwrap();
+println!("Listening on port 7878!");`,
   },
 
   // Phase 5
@@ -412,115 +385,94 @@ tokio::spawn(async move {
     id: 'raw-pointers-stacked-borrows',
     phaseId: 'phase-5',
     code: '5.1',
-    title: 'Raw Pointers, MaybeUninit & Stacked Borrows',
-    hours: 8,
-    concepts: ['*const / *mut', 'ptr::read / write', 'provenance'],
-    objective: 'Navigate aliasing rules for raw pointers and initialize buffers without invoking undefined behavior.',
-    productionWhy: 'Necessary for custom collections, arena allocators, and DMA/MMIO hardware buffers.',
-    resource: 'The Rustonomicon — Uninitialized Memory',
-    practiceDrill: 'Initialize an array of [MaybeUninit<String>; 8] safely and verify under cargo miri test.',
-    codeSnippet: `let mut slot: MaybeUninit<u64> = MaybeUninit::uninit();
-slot.write(42);
-// SAFETY: slot was initialized on the line above.
-let val = unsafe { slot.assume_init() };`,
+    title: 'Bitwise Math & Hardware Masks (<<, &, |)',
+    hours: 3,
+    concepts: ['Bit shifting', 'Setting a bit', 'Clearing a bit'],
+    objective: 'Turn individual register bits on or off using &, |, and << in Rust.',
+    productionWhy: 'Microprocessor datasheets configure pins, timers, and ADCs using single bits.',
+    resource: 'UoN Microprocessor Notes + Book Ch. 3',
+    practiceDrill: 'Set bit 3 of a u8 variable to 1 using "reg |= 1 << 3".',
+    codeSnippet: `let mut reg: u8 = 0b0000_0000;
+reg |= 1 << 3; // Turn ON bit 3 (0b0000_1000)
+println!("Register: {reg:#010b}");`,
   },
   {
     id: 'unsafe-boundaries',
     phaseId: 'phase-5',
     code: '5.2',
-    title: 'Sound Unsafe Abstractions & SAFETY Proofs',
-    hours: 6,
-    concepts: ['safety invariants', 'validity invariants', 'module privacy'],
-    objective: 'Contain unsafe blocks inside minimal private modules whose invariants cannot be broken by safe callers.',
-    productionWhy: 'Ensures safe Rust callers can never trigger UB regardless of input sequence.',
-    resource: 'Rustonomicon — Working with Unsafe',
-    practiceDrill: 'Audit a custom slice SplitMut helper and document every precondition in // SAFETY: comments.',
-    codeSnippet: `pub fn split_two_mut<T>(slice: &mut [T], mid: usize) -> (&mut [T], &mut [T]) {
-    assert!(mid <= slice.len());
-    let ptr = slice.as_mut_ptr();
-    // SAFETY: mid <= len guarantees both sub-slices are in bounds and disjoint.
-    unsafe {
-        (core::slice::from_raw_parts_mut(ptr, mid),
-         core::slice::from_raw_parts_mut(ptr.add(mid), slice.len() - mid))
-    }
+    title: 'What "unsafe" Blocks Do for Hardware',
+    hours: 3,
+    concepts: ['unsafe { ... }', 'Small safe wrappers', 'Comments'],
+    objective: 'Understand why reading a raw chip address needs an unsafe block wrapped inside a normal safe function.',
+    productionWhy: 'Keeps 99% of your firmware checked by Rust while still talking directly to silicon.',
+    resource: 'The Rust Book — Chapter 20.1',
+    practiceDrill: 'Read Chapter 20.1 and list the 5 things unsafe unlocks.',
+    codeSnippet: `fn read_chip_id(addr: *const u32) -> u32 {
+    // Safe wrapper around one small hardware read
+    unsafe { core::ptr::read_volatile(addr) }
 }`,
   },
   {
     id: 'c-ffi-bindgen',
     phaseId: 'phase-5',
     code: '5.3',
-    title: 'C FFI, #[repr(C)] & bindgen Interop',
-    hours: 6,
-    concepts: ['extern "C"', 'CString / CStr', 'catch_unwind'],
-    objective: 'Expose safe Rust libraries to C/Python and consume C system libraries without leaking panics across FFI.',
-    productionWhy: 'Lets Rust integrate incrementally into existing C/C++ engines, OS kernels, and Node/Python bindings.',
-    resource: 'The Rustonomicon — FFI',
-    practiceDrill: 'Write a tiny Rust crate compiled as cdylib exporting an opaque handle create/process/free C API.',
-    codeSnippet: `#[repr(C)]
-pub struct PacketHeader {
-    pub magic: u32,
-    pub length: u16,
+    title: 'Calling C Functions from Rust (FFI Basics)',
+    hours: 3,
+    concepts: ['extern "C"', 'Sharing libraries', 'Interop'],
+    objective: 'See how Rust can call existing C driver functions cleanly when needed.',
+    productionWhy: 'Useful when a lab board only provides a C vendor helper file.',
+    resource: 'The Rust Book — Chapter 20.1 (FFI)',
+    practiceDrill: 'Look at an extern "C" example calling C\'s abs(-5) function.',
+    codeSnippet: `unsafe extern "C" {
+    fn abs(input: i32) -> i32;
 }
 
-#[no_mangle]
-pub extern "C" fn checksum_u32(ptr: *const u8, len: usize) -> u32 {
-    if ptr.is_null() { return 0; }
-    let bytes = unsafe { core::slice::from_raw_parts(ptr, len) };
-    bytes.iter().fold(0u32, |acc, &b| acc.wrapping_add(b as u32))
+fn main() {
+    unsafe { println!("Absolute value of -3 is {}", abs(-3)); }
 }`,
   },
   {
     id: 'nostd-allocators',
     phaseId: 'phase-5',
     code: '5.4',
-    title: '#[no_std] Targets & Custom Global Allocators',
-    hours: 6,
-    concepts: ['GlobalAlloc', 'bump arena', 'wasm32 / embedded'],
-    objective: 'Build deterministic kernels with no OS dependency and measure allocations via custom GlobalAlloc wrappers.',
-    productionWhy: 'Required for WebAssembly DSP kernels, microcontrollers, and bootloaders.',
-    resource: 'The Embedded Rust Book — A no_std Environment',
-    practiceDrill: 'Write a CountingAllocator wrapping System that asserts zero heap allocations inside a hot loop.',
-    codeSnippet: `struct CountingAlloc;
-unsafe impl GlobalAlloc for CountingAlloc {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
-        System.alloc(layout)
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        System.dealloc(ptr, layout);
-    }
-}`,
+    title: 'Running Rust Without an OS (#![no_std])',
+    hours: 4,
+    concepts: ['#![no_std]', 'core library', 'Microcontrollers'],
+    objective: 'Learn why microcontroller Rust uses #![no_std] when there is no Windows or Linux.',
+    productionWhy: 'Gives you all of Rust\'s safety features directly on bare-metal chips like STM32 or ESP32.',
+    resource: 'The Embedded Rust Book — Intro',
+    practiceDrill: 'Check which types come from "core" (u16, Option, Result) vs "std" (Vec, File).',
+    codeSnippet: `#![no_std]
+// Works right on a microcontroller with zero operating system!`,
   },
   {
     id: 'miri-flamegraphs',
     phaseId: 'phase-5',
     code: '5.5',
-    title: 'Miri UB Verification, perf & Flamegraphs',
-    hours: 5,
-    concepts: ['cargo miri test', 'cargo-flamegraph', 'cargo-asm'],
-    objective: 'Verify unsafe code with Miri interpreter checks and inspect generated assembly and CPU flamegraphs.',
-    productionWhy: 'Turns intuition into measured proof—both for memory soundness and cache-friendly machine code.',
-    resource: 'The Rust Performance Book (nnethercote)',
-    practiceDrill: 'Run cargo miri test on your ring buffer and inspect cargo asm output for SIMD vectorization.',
-    codeSnippet: `$ cargo +nightly miri test
-$ cargo flamegraph --bench throughput
-$ cargo asm --lib ferrickv::crc::checksum_block`,
+    title: 'Reading Serial Data from a Lab Board',
+    hours: 4,
+    concepts: ['UART / USB serial', 'Text lines', 'Logging'],
+    objective: 'Read temperature or voltage lines sent by an Arduino/STM32 into a Rust program on your laptop.',
+    productionWhy: 'Connects your physical UoN lab circuit to live graphing or file logging.',
+    resource: 'serialport crate docs',
+    practiceDrill: 'Split a sample string "V=3.28,T=24.1" by comma and print each value.',
+    codeSnippet: `let line = "V=3.28,T=24.1";
+for part in line.split(',') {
+    println!("Reading -> {part}");
+}`,
   },
   {
     id: 'production-observability',
     phaseId: 'phase-5',
     code: '5.6',
-    title: 'Structured Tracing, Metrics & Release Hardening',
-    hours: 5,
-    concepts: ['tracing spans', 'tokio-console', 'cargo-deny / audit'],
-    objective: 'Instrument async spans cleanly across task boundaries and audit transitive crate licenses and advisories.',
-    productionWhy: 'Essential operational hygiene before shipping Rust services into production clusters.',
-    resource: 'Zero To Production In Rust Ch. 4',
-    practiceDrill: 'Add #[tracing::instrument] spans to an async pipeline and run cargo deny check.',
-    codeSnippet: `#[tracing::instrument(skip(payload), fields(bytes = payload.len()))]
-pub async fn ingest_frame(stream_id: u32, payload: &[u8]) -> Result<(), IngestError> {
-    tracing::info!("validating incoming frame");
-    Ok(())
-}`,
+    title: 'Helpful Warnings with cargo clippy',
+    hours: 2,
+    concepts: ['cargo clippy', 'cargo fmt', 'Clean style'],
+    objective: 'Use Rust\'s built-in coach (clippy) and auto-formatter (fmt) to polish your code automatically.',
+    productionWhy: 'Clippy teaches you cleaner, simpler Rust patterns every single time you run it.',
+    resource: 'Rust Clippy Docs',
+    practiceDrill: 'Run "cargo fmt" and "cargo clippy" on any mini project you built.',
+    codeSnippet: `$ cargo fmt
+$ cargo clippy`,
   },
 ];

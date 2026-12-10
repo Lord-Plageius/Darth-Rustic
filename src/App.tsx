@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { RustBookSection } from './components/RustBookSection';
+import { VideoLessonsSection } from './components/VideoLessonsSection';
 import { RoadmapSection } from './components/RoadmapSection';
 import { OwnershipLabSection } from './components/OwnershipLabSection';
 import { NotesAndFooterSection } from './components/NotesAndFooterSection';
@@ -26,6 +27,7 @@ export default function App() {
             <HeroSection />
             <ProjectsSection />
             <RustBookSection />
+            <VideoLessonsSection />
             <RoadmapSection />
             <OwnershipLabSection />
             <NotesAndFooterSection

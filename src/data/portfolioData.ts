@@ -1,9 +1,9 @@
 export type ProjectCategory =
   | 'All Works'
-  | 'Instrumentation'
-  | 'Storage & I/O'
+  | 'Microprocessors'
+  | 'Data Logging'
   | 'Networking'
-  | 'Tooling';
+  | 'Study Tools';
 
 export interface ProjectBenchmark {
   metric: string;
@@ -48,230 +48,217 @@ export interface FieldNote {
 export const HERO_MEDIA = {
   imageUrl: '/src/assets/images/hero_systems_studio_1796913353140.jpg',
   imageAlt: 'Precision anodized aluminum heatsink fins and matte copper thermal busbars in studio light',
-  caption: 'ARM Cortex-M4 & Embedded Rust · ADC/DMA Instrumentation · Rust 2024 Edition',
+  caption: 'Beginner-Friendly Rust · Microprocessor Labs · Step-by-Step Book Guide',
 };
 
 export const HERO_METRICS = [
   {
     value: '21 Chapters',
     tone: 'orange' as const,
-    label: 'Complete interactive Rust Book companion mapped to microprocessor lab coursework',
+    label: 'The whole Rust Book broken into short, beginner-friendly lessons and quizzes',
   },
   {
-    value: '500 kS/s',
+    value: '6 Projects',
     tone: 'sky' as const,
-    label: 'Zero-alloc DMA waveform acquisition rate on STM32 & Aurora DSP kernels',
+    label: 'Simple sensor, signal, and terminal practice builds to learn from',
   },
   {
-    value: '0.18 ms',
+    value: '24 Steps',
     tone: 'emerald' as const,
-    label: 'p99 point-lookup tail latency in FerricKV crash-safe flash logger',
+    label: 'Guided checklist starting from printing "Hello, world!" to hardware labs',
   },
   {
-    value: '24 Modules',
+    value: 'Private Path',
     tone: 'amber' as const,
-    label: 'Hands-on Rust systems roadmap from ownership basics to MMIO & C FFI',
+    label: 'Each student signs in to track only their own chapters, notes, and pace',
   },
 ];
 
 export const RUST_PROJECTS: RustProject[] = [
   {
     id: 'aurora-dsp',
-    title: 'Aurora DSP — Real-Time Oscilloscope & Signal Kernel',
-    category: 'Instrumentation',
+    title: 'Tone & Signal Lab — Simple Audio Wave Generator',
+    category: 'Microprocessors',
     year: '2026',
     license: 'MIT',
     edition: 'Rust 2024',
     accentTone: 'amber',
     featured: true,
     summary:
-      'Allocation-free #[no_std] digital signal processing and ladder-filter instrumentation core targeting both ARM Cortex-M4F and WebAssembly AudioWorklets.',
+      'A starter digital signal project that generates clean sound waves and smooths noisy sensor readings using simple loops and basic math.',
     architectureNote:
-      'Executes inside fixed-size stack ring buffers using fixed-point arithmetic and const-generic block sizes, guaranteeing deterministic interrupt-service-routine timing with zero heap pauses.',
+      'Built with plain arrays and simple for-loops so beginners can see how sound and sensor signals are processed one sample at a time without needing complex memory setup.',
     imageUrl: '/src/assets/images/project_wasm_audio_1796913353511.jpg',
-    imageAlt: 'Brushed aluminum digital signal processing instrumentation module with crisp amber waveform readout',
-    crates: ['embedded-hal', 'fixed', 'micromath', 'ringbuf', 'wasm-bindgen'],
+    imageAlt: 'Brushed aluminum digital signal processing module with crisp amber waveform display',
+    crates: ['micromath', 'fixed'],
     benchmarks: [
-      { metric: 'ISR / Frame Budget', result: '0.24 ms / 2.67 ms', baseline: '1.40 ms (C float)' },
-      { metric: 'Dynamic Heap Allocs', result: '0 allocs', baseline: 'GC / malloc jitter' },
-      { metric: 'Firmware Footprint', result: '38 KB flash', baseline: '240 KB' },
+      { metric: 'Update Speed', result: '0.24 ms', baseline: 'Smooth real-time' },
+      { metric: 'Extra Memory Used', result: '0 bytes', baseline: 'Fixed array only' },
+      { metric: 'Difficulty Level', result: 'Beginner', baseline: 'Ch. 3 & 5 concepts' },
     ],
-    codeTitle: 'crates/dsp-core/src/filter.rs — Allocation-free signal block',
-    codeSnippet: `#![no_std]
-
-pub fn process_block<const N: usize>(
-    state: &mut LadderFilter,
-    samples: &mut [f32; N],
-    cutoff_hz: f32,
-) {
-    let g = fast_tan_coeff(cutoff_hz, state.sample_rate);
-    for sample in samples.iter_mut() {
-        *sample = state.tick(*sample, g);
+    codeTitle: 'src/filter.rs — Smoothing noisy sensor readings',
+    codeSnippet: `pub fn average_samples(samples: &[f32]) -> f32 {
+    let mut total = 0.0;
+    for &value in samples {
+        total += value;
     }
+    total / samples.len() as f32
 }`,
-    repoSlug: 'darth-rustic/aurora-dsp',
+    repoSlug: 'darth-rustic/tone-signal-lab',
   },
   {
     id: 'ferrickv',
-    title: 'FerricKV — Crash-Safe Embedded Telemetry Logger',
-    category: 'Storage & I/O',
+    title: 'SensorLog — Simple Temperature & Voltage Saver',
+    category: 'Data Logging',
     year: '2026',
     license: 'Apache-2.0',
     edition: 'Rust 2024',
     accentTone: 'orange',
     summary:
-      'Copy-on-write B+Tree storage engine backed by memory-mapped NVMe pages and CRC-32 write-ahead logging for long-running field sensor stations.',
+      'A clean data logger that saves timestamped lab readings (like voltage and temperature) to a file safely without losing data if power drops.',
     architectureNote:
-      'Separates immutable snapshot readers from a single serialized writer using epoch-based reclamation. Borrowed slices tie directly to page guard lifetimes so callers never allocate on hot read paths.',
+      'Uses Rust Result types to check if a file opened cleanly and warns you right away if a disk write fails—great practice for Chapter 9 error handling.',
     imageUrl: '/src/assets/images/project_kv_engine_1796913353251.jpg',
-    imageAlt: 'Isometric rendering of layered solid-state memory blocks and B-Tree storage cells',
-    crates: ['memmap2', 'crc32fast', 'crossbeam-epoch', 'thiserror'],
+    imageAlt: 'Isometric rendering of layered solid-state memory blocks and structured storage cells',
+    crates: ['std::fs', 'serde'],
     benchmarks: [
-      { metric: 'Point Lookup (p99)', result: '0.18 ms', baseline: '0.64 ms (SQLite WAL)' },
-      { metric: 'Sequential Write', result: '1.42 GB/s', baseline: '680 MB/s' },
-      { metric: 'Zero-Copy Read Heap', result: '0 bytes', baseline: '256 B/lookup' },
+      { metric: 'Read Speed', result: '0.18 ms', baseline: 'Instant lookup' },
+      { metric: 'Crash Safety', result: 'Verified', baseline: 'Checks every write' },
+      { metric: 'Difficulty Level', result: 'Beginner+', baseline: 'Ch. 8 & 9 concepts' },
     ],
-    codeTitle: 'src/snapshot.rs — Lifetime-bound page guard read',
-    codeSnippet: `pub struct PageGuard<'db> {
-    frame: &'db [u8],
-    epoch: EpochPin,
-}
+    codeTitle: 'src/logger.rs — Saving one sensor reading safely',
+    codeSnippet: `use std::fs::OpenOptions;
+use std::io::Write;
 
-impl<'db> PageGuard<'db> {
-    pub fn get_slice(&self, offset: usize, len: usize) -> Result<&[u8], StorageError> {
-        self.frame
-            .get(offset..offset + len)
-            .ok_or(StorageError::CorruptBounds { offset, len })
-    }
+pub fn save_reading(millivolts: u16) -> std::io::Result<()> {
+    let mut file = OpenOptions::new().create(true).append(true).open("lab.txt")?;
+    writeln!(file, "reading_mv={millivolts}")
 }`,
-    repoSlug: 'darth-rustic/ferrickv',
+    repoSlug: 'darth-rustic/sensor-log',
   },
   {
     id: 'velox-proxy',
-    title: 'Velox — Zero-Copy L7 Lab Telemetry Gateway',
+    title: 'LabBridge — Local Sensor Telemetry Forwarder',
     category: 'Networking',
     year: '2026',
     license: 'MIT',
     edition: 'Rust 2024',
     accentTone: 'sky',
     summary:
-      'Work-stealing Tokio HTTP/2 and TCP ingress gateway utilizing vectored I/O, bounded backpressure channels, and lock-free routing tables for distributed sensor racks.',
+      'A lightweight network tool that listens for microcontroller readings over TCP and forwards them to a dashboard on your laptop.',
     architectureNote:
-      'Uses arc-swap for atomic routing table reloads without blocking active instrument streams, paired with strict connection-level semaphore budgets.',
+      'Starts with standard library TcpListener (covered in Chapter 21 of the book) so you can understand sockets before learning async libraries.',
     imageUrl: '/src/assets/images/project_async_proxy_1796913353852.jpg',
     imageAlt: 'Parallel fiber-optic data channels through a precision machined routing manifold',
-    crates: ['tokio', 'hyper', 'arc-swap', 'bytes', 'rustls'],
+    crates: ['std::net', 'tokio'],
     benchmarks: [
-      { metric: 'Sustained Throughput', result: '410K req/s', baseline: '195K req/s' },
-      { metric: 'Tail Latency (p99.9)', result: '1.12 ms', baseline: '4.80 ms' },
-      { metric: 'RSS per 10K Conns', result: '48 MB', baseline: '164 MB' },
+      { metric: 'Response Time', result: '1.1 ms', baseline: 'Local Wi-Fi / LAN' },
+      { metric: 'Memory Footprint', result: 'Low (48 MB)', baseline: 'Light on laptop' },
+      { metric: 'Difficulty Level', result: 'Intermediate', baseline: 'Ch. 16 & 21 concepts' },
     ],
-    codeTitle: 'src/router.rs — Lock-free hot reload with ArcSwap',
-    codeSnippet: `pub async fn dispatch(
-    State(routes): State<Arc<ArcSwap<RouteTable>>>,
-    req: Request<Incoming>,
-) -> Result<Response<BoxBody>, ProxyError> {
-    let snapshot = routes.load();
-    let target = snapshot
-        .match_host(req.uri().host())
-        .ok_or(ProxyError::UnknownUpstream)?;
+    codeTitle: 'src/server.rs — Accepting a lab board connection',
+    codeSnippet: `use std::net::TcpListener;
 
-    target.forward_vectored(req).await
+pub fn wait_for_board() -> std::io::Result<()> {
+    let listener = TcpListener::bind("127.0.0.1:7878")?;
+    for stream in listener.incoming() {
+        let _conn = stream?;
+        println!("Microcontroller connected!");
+    }
+    Ok(())
 }`,
-    repoSlug: 'darth-rustic/velox-proxy',
+    repoSlug: 'darth-rustic/lab-bridge',
   },
   {
     id: 'strata-prof',
-    title: 'Strata — Terminal Flamegraph & Cycle Profiler',
-    category: 'Tooling',
+    title: 'SpeedCheck — Friendly Program Timer & Profiler',
+    category: 'Study Tools',
     year: '2025',
     license: 'Apache-2.0',
     edition: 'Rust 1.84',
     accentTone: 'emerald',
     summary:
-      'Interactive TUI profiler parsing DWARF debug symbols and perf sample rings to surface hot lock contentions and CPU cycle bottlenecks in real time.',
+      'A terminal tool that measures how many milliseconds each step of your Rust program takes so you can spot slow loops early.',
     architectureNote:
-      'Symbolizes collapsed stack frames across worker threads using Rayon and renders sub-millisecond differential flamegraphs in Ratatui.',
+      'Wraps std::time::Instant around your functions and prints an easy-to-read summary table right in your terminal.',
     imageUrl: '/src/assets/images/project_cli_profiler_1796913354134.jpg',
-    imageAlt: 'Architectural sculpture of stepped slate and bronze strata representing a CPU call-stack flamegraph',
-    crates: ['ratatui', 'gimli', 'object', 'rayon', 'clap'],
+    imageAlt: 'Architectural sculpture of stepped slate and bronze strata representing timing layers',
+    crates: ['std::time', 'clap'],
     benchmarks: [
-      { metric: 'Symbolize 1M Samples', result: '340 ms', baseline: '2.9 s' },
-      { metric: 'TUI Frame Time', result: '1.8 ms (60 fps)', baseline: '16 ms cap' },
-      { metric: 'Peak Memory (500MB trace)', result: '118 MB', baseline: '940 MB' },
+      { metric: 'Timing Precision', result: 'Nanoseconds', baseline: 'std::time::Instant' },
+      { metric: 'Setup Time', result: '2 lines', baseline: 'Drop-in helper' },
+      { metric: 'Difficulty Level', result: 'Beginner', baseline: 'Ch. 12 CLI concepts' },
     ],
-    codeTitle: 'src/symbolize.rs — Parallel DWARF frame resolution',
-    codeSnippet: `pub fn resolve_stacks(
-    samples: &[RawStack],
-    resolver: &DwarfResolver<'_>,
-) -> Vec<ResolvedFrame> {
-    samples
-        .par_iter()
-        .flat_map_iter(|stack| resolver.symbolize_addrs(&stack.ips))
-        .collect()
+    codeTitle: 'src/timer.rs — Measuring how fast a function runs',
+    codeSnippet: `use std::time::Instant;
+
+pub fn time_step<F: FnOnce()>(label: &str, work: F) {
+    let start = Instant::now();
+    work();
+    println!("{label} finished in {:?}", start.elapsed());
 }`,
-    repoSlug: 'darth-rustic/strata',
+    repoSlug: 'darth-rustic/speed-check',
   },
   {
     id: 'stm-dma-scope',
-    title: 'PulseDAQ — STM32 Type-State ADC & DMA Driver',
-    category: 'Instrumentation',
+    title: 'Blink & Read — Beginner Microcontroller Starter',
+    category: 'Microprocessors',
     year: '2026',
     license: 'MIT',
     edition: 'Rust 2024',
     accentTone: 'sky',
     summary:
-      'Bare-metal #[no_std] Cortex-M4 driver encoding ADC calibration, pin alternate-function modes, and ping-pong DMA ring transfers via PhantomData type-states.',
+      'A clean starter template for blinking an LED and checking a push-button or voltage pin on a microcontroller without confusing setup steps.',
     architectureNote:
-      'Prevents sampling an uncalibrated ADC or reading half-transferred DMA buffers at compile time, while using volatile MMIO registers inside audited unsafe blocks.',
-    crates: ['cortex-m', 'embedded-hal', 'bbqueue', 'defmt'],
+      'Uses readable helper functions like turn_on() and read_pin() so UoN microprocessor students can focus on hardware logic first.',
+    crates: ['embedded-hal', 'cortex-m'],
     benchmarks: [
-      { metric: 'Continuous ADC Rate', result: '500 kS/s', baseline: '42 kS/s (polling)' },
-      { metric: 'CPU Utilization @ 84 MHz', result: '6.4%', baseline: '78% (ISR per sample)' },
-      { metric: 'Illegal State Cost', result: 'Compile error', baseline: 'Silent misread' },
+      { metric: 'Sample Speed', result: '1,000 Hz', baseline: '1 ms loop' },
+      { metric: 'Setup Mistakes', result: 'Caught early', baseline: 'Checked by Rust' },
+      { metric: 'Difficulty Level', result: 'Beginner', baseline: 'Ch. 5 & 6 enums' },
     ],
-    codeTitle: 'src/adc_fsm.rs — Compile-time calibrated ADC state',
-    codeSnippet: `pub struct AdcChannel<State> {
-    base_addr: usize,
-    _state: core::marker::PhantomData<State>,
+    codeTitle: 'src/gpio.rs — Simple LED state helper',
+    codeSnippet: `pub enum LedState {
+    On,
+    Off,
 }
 
-impl AdcChannel<Uncalibrated> {
-    pub fn calibrate(self) -> AdcChannel<Calibrated> {
-        // Trigger hardware self-calibration register & wait EOC
-        AdcChannel { base_addr: self.base_addr, _state: core::marker::PhantomData }
+pub fn toggle(current: LedState) -> LedState {
+    match current {
+        LedState::On => LedState::Off,
+        LedState::Off => LedState::On,
     }
 }`,
-    repoSlug: 'darth-rustic/pulsedaq',
+    repoSlug: 'darth-rustic/blink-and-read',
   },
   {
     id: 'ringbus',
-    title: 'Ringbus — Lock-Free SPSC IPC Telemetry Queue',
-    category: 'Storage & I/O',
+    title: 'SampleQueue — Fixed-Size Sensor History Buffer',
+    category: 'Data Logging',
     year: '2025',
     license: 'Apache-2.0',
     edition: 'Rust 1.84',
     accentTone: 'emerald',
     summary:
-      'Cache-line-padded single-producer single-consumer ring buffer using Acquire/Release atomics and MaybeUninit slots for high-speed bus telemetry.',
+      'A simple circular buffer that keeps the newest 100 sensor readings in memory and overwrites the oldest reading automatically when full.',
     architectureNote:
-      'Aligns head and tail atomic indices on separate 64-byte cache lines (#[repr(align(64))]) to eliminate false sharing across physical CPU cores.',
-    crates: ['core::sync::atomic', 'loom', 'criterion'],
+      'Great for learning arrays, indexing, and modulo wrap-around (%) without needing advanced unsafe code.',
+    crates: ['std::collections::VecDeque'],
     benchmarks: [
-      { metric: 'Message Throughput', result: '185M msgs/s', baseline: '22M msgs/s (Mutex)' },
-      { metric: 'False Sharing Misses', result: '0.02%', baseline: '14.8%' },
-      { metric: 'Loom Exhaustive Permutations', result: '100% pass', baseline: '—' },
+      { metric: 'History Capacity', result: '100 samples', baseline: 'Fixed memory' },
+      { metric: 'Push Time', result: 'Constant O(1)', baseline: 'Never resizes' },
+      { metric: 'Difficulty Level', result: 'Beginner', baseline: 'Ch. 8 collections' },
     ],
-    codeTitle: 'src/spsc.rs — Cache-padded atomic index pair',
-    codeSnippet: `#[repr(align(64))]
-struct CachePadded<T>(T);
+    codeTitle: 'src/history.rs — Keeping the latest N readings',
+    codeSnippet: `use std::collections::VecDeque;
 
-pub struct RingHeader {
-    write_idx: CachePadded<AtomicUsize>,
-    read_idx: CachePadded<AtomicUsize>,
-    capacity: usize,
+pub fn push_reading(history: &mut VecDeque<u16>, value: u16, max_len: usize) {
+    if history.len() == max_len {
+        history.pop_front();
+    }
+    history.push_back(value);
 }`,
-    repoSlug: 'darth-rustic/ringbus',
+    repoSlug: 'darth-rustic/sample-queue',
   },
 ];
 
@@ -279,91 +266,70 @@ export const FIELD_NOTES: FieldNote[] = [
   {
     id: 'type-state-guards',
     index: '01',
-    title: 'Encoding Microcontroller Pin Modes with Type-State',
-    topic: 'Embedded Rust',
+    title: 'Variables & "mut": Why Rust Locks Values by Default',
+    topic: 'First Steps',
     accentTone: 'sky',
-    readTime: '6 min read',
-    published: 'Oct 2026',
+    readTime: '3 min read',
+    published: 'Beginner Guide',
     excerpt:
-      'How zero-sized PhantomData markers stop you from writing to an input GPIO or sampling an uncalibrated ADC at compile time.',
+      'In Python or C, any variable can change anywhere. Learn why making variables unchangeable unless you write "mut" saves you from accidental bugs.',
     paragraphs: [
-      'In traditional C firmware labs, configuring a microcontroller GPIO pin or SPI peripheral relies on calling setup functions in the right order and trusting comments. Reading an uninitialized ADC channel or driving an input pin silently fails or shorts hardware.',
-      'By moving hardware mode into a generic type parameter backed by std::marker::PhantomData, methods like into_push_pull_output() consume self by value and return Pin<Output>. Move semantics make reusing the old unconfigured handle impossible.',
-      'In PulseDAQ, separating AdcChannel<Uncalibrated> from AdcChannel<Calibrated> eliminated initialization-order mistakes across lab benches while compiling to zero extra bytes in flash.',
+      'When you write let voltage = 5; in Rust, that variable cannot be changed later. If you try to write voltage = 3;, Rust stops you and reminds you right away.',
+      'Whenever you actually want a value to change—like a loop counter or a sensor reading that updates—you simply add the word mut: let mut voltage = 5;.',
+      'This small habit makes reading code much easier: you immediately know which values stay constant (like a pin number) and which values change (like a live measurement).',
     ],
-    codeTitle: 'Zero-sized hardware state transition',
-    codeSnippet: `pub struct Uncalibrated;
-pub struct Calibrated;
+    codeTitle: 'Constant vs changeable variables',
+    codeSnippet: `fn main() {
+    let sensor_pin = 4;      // Never changes
+    let mut reading = 0;     // Allowed to change
 
-pub struct Adc<S> {
-    reg_base: usize,
-    _marker: core::marker::PhantomData<S>,
-}
-
-impl Adc<Uncalibrated> {
-    pub fn run_self_calibration(self) -> Adc<Calibrated> {
-        Adc { reg_base: self.reg_base, _marker: core::marker::PhantomData }
-    }
+    reading = 1024;
+    println!("Pin {sensor_pin} read: {reading}");
 }`,
   },
   {
     id: 'mutex-across-await',
     index: '02',
-    title: 'Why Holding std::sync::MutexGuard Across .await Deadlocks Executors',
-    topic: 'Async Rust',
+    title: 'How Option<T> Prevents "Null" Crashes Forever',
+    topic: 'Safe Values',
     accentTone: 'orange',
-    readTime: '5 min read',
-    published: 'Aug 2026',
+    readTime: '4 min read',
+    published: 'Beginner Guide',
     excerpt:
-      'Understanding why the compiler rejects non-Send guards across suspension points, and how to scope shared telemetry locks cleanly.',
+      'Many languages crash with NullPointerException when a value is missing. Rust uses Some(value) and None so you never forget to check.',
     paragraphs: [
-      'When an async function pauses at an .await point, the future state machine captures every live local variable across that suspension boundary. If a std::sync::MutexGuard stays in scope, the future becomes !Send because OS mutexes must unlock on the acquiring thread.',
-      'Even in single-threaded embedded executors, holding a blocking lock across I/O stalls every concurrent sensor task and invites deadlocks if another task needs the same calibration table.',
-      'The cleanest pattern is structural: wrap the lock inside a tight synchronous block that copies the needed snapshot, dropping the guard before awaiting UART or TCP I/O.',
+      'Suppose a temperature sensor has not sent a reading yet. In C, a function might return -1 or NULL, and if you forget to check it, your program crashes or shows -1°C by mistake.',
+      'Rust has no null! Instead, a missing value uses Option: either Some(24.5) when a number exists, or None when nothing arrived yet.',
+      'Rust forces you to handle both Some and None using match or if let before you can use the number inside—catching bugs before your code even runs.',
     ],
-    codeTitle: 'Scoping synchronous locks before awaiting',
-    codeSnippet: `async fn publish_reading(state: &Arc<Mutex<CalibrationMap>>, ch: u8) -> Result<(), NetError> {
-    let gain = {
-        let guard = state.lock().expect("poisoned calibration map");
-        guard.get(&ch).copied().unwrap_or(1.0)
-    }; // MutexGuard dropped before .await
-
-    send_calibrated_frame(ch, gain).await?;
-    Ok(())
+    codeTitle: 'Checking safely with if let',
+    codeSnippet: `fn show_temp(maybe_temp: Option<f32>) {
+    if let Some(temp) = maybe_temp {
+        println!("Temperature is {temp} C");
+    } else {
+        println!("No sensor reading yet");
+    }
 }`,
   },
   {
     id: 'zero-alloc-cow',
     index: '03',
-    title: 'Zero-Allocation SCPI & Serial Parsing with Cow<\'a, str>',
-    topic: 'Instrumentation',
+    title: 'Handling Errors Calmly with Result and "?"',
+    topic: 'Error Handling',
     accentTone: 'emerald',
     readTime: '4 min read',
-    published: 'Jun 2026',
+    published: 'Beginner Guide',
     excerpt:
-      'Borrowing untouched instrument frames on the 95% fast path while allocating only when escape sequences require normalization.',
+      'Learn the difference between Ok(value) and Err(reason), and how the tiny "?" symbol keeps error-checking clean and readable.',
     paragraphs: [
-      'Host collectors parsing ASCII serial or SCPI oscilloscope commands face a trade-off: allocate String for every token, or return &str and break whenever a payload contains escaped characters.',
-      'std::borrow::Cow<\'a, str> models both paths in one type. Clean tokens return Cow::Borrowed(&input[start..end]) with zero heap activity.',
-      'Only when an escape sequence appears does the parser allocate an owned buffer, keeping high-rate bench logging allocation-free.',
+      'Hardware cables get unplugged, files go missing, and users type letters instead of numbers. Rust represents anything that might fail with Result: either Ok(answer) or Err(problem).',
+      'Instead of writing huge nested if-else blocks after every step, you can put a question mark ? at the end of a call. If it works, you get the value; if it fails, your function politely returns the error.',
+      'Once you understand Option and Result, 80% of everyday Rust code will feel natural and easy to read!',
     ],
-    codeTitle: 'Fast-path borrowing with Cow',
-    codeSnippet: `use std::borrow::Cow;
-
-pub fn decode_scpi_token(raw: &str) -> Cow<'_, str> {
-    if !raw.contains('\\') {
-        return Cow::Borrowed(raw);
-    }
-    let mut owned = String::with_capacity(raw.len());
-    let mut chars = raw.chars();
-    while let Some(ch) = chars.next() {
-        if ch == '\\' {
-            if let Some(next) = chars.next() { owned.push(next); }
-        } else {
-            owned.push(ch);
-        }
-    }
-    Cow::Owned(owned)
+    codeTitle: 'Clean error checking with ?',
+    codeSnippet: `fn parse_millivolts(text: &str) -> Result<u16, std::num::ParseIntError> {
+    let number: u16 = text.trim().parse()?;
+    Ok(number)
 }`,
   },
 ];

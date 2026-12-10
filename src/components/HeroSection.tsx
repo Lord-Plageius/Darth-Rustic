@@ -6,12 +6,11 @@ export function HeroSection() {
   const [imgFailed, setImgFailed] = useState(false);
 
   const marqueeItems = [
-    'Microprocessor Technology & Instrumentation · University of Nairobi',
-    'The Rust Programming Language (Ch. 1–21)',
-    'ARM Cortex-M4 & MMIO Registers',
-    'DMA Ring Buffers & ADC Sampling',
-    'Ownership, Lifetimes & Pin<T>',
-    'Embedded HAL & Type-State Drivers',
+    'Start from Zero · No Experience Needed',
+    'University of Nairobi · Microprocessor Tech & Instrumentation',
+    'Complete 21-Chapter Rust Book',
+    'Simple Step-by-Step Memory Visualizer',
+    'Practical Sensor & Terminal Drills',
   ];
 
   const toneClasses = {
@@ -51,22 +50,21 @@ export function HeroSection() {
           <div className="lg:col-span-6 flex flex-col justify-between py-2">
             <div>
               <p className="text-xs font-medium text-sky-300 tracking-wide mb-5">
-                B.Sc. Microprocessor Technology &amp; Instrumentation · University of Nairobi
+                Beginner Rust Guide · B.Sc. Microprocessor Technology &amp; Instrumentation (UoN)
               </p>
               <h1
-                className="font-display font-bold tracking-tight text-white leading-[1.06] mb-6"
+                className="font-display font-bold tracking-tight text-white leading-[1.08] mb-6"
                 style={{
-                  fontSize: 'clamp(2.25rem, 4vw, 3.5rem)',
+                  fontSize: 'clamp(2.2rem, 3.8vw, 3.4rem)',
                   textWrap: 'balance',
                 }}
               >
-                Bare-metal precision in Rust, paired with the full study book.
+                Learn Rust step by step, from your very first line to hardware labs.
               </h1>
               <p className="text-base leading-relaxed text-slate-300 max-w-xl mb-8">
-                A systems &amp; instrumentation engineering portfolio built around University of
-                Nairobi microprocessor coursework—connecting DMA sensor acquisition, embedded HAL
-                drivers, and lock-free telemetry with the complete 21-chapter Rust Book and
-                hands-on study roadmap.
+                New to Rust? Start right here. Explore simple starter projects, read all 21
+                chapters of the Rust Book explained in plain English, and follow your own personal
+                study checklist built around University of Nairobi microprocessor coursework.
               </p>
             </div>
 
@@ -76,13 +74,13 @@ export function HeroSection() {
                 className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] text-sm font-medium text-white bg-orange-600 hover:bg-orange-500 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B111A] focus-visible:ring-orange-500"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Read the Full Rust Book</span>
+                <span>Start at Chapter 1</span>
               </a>
               <a
                 href="#roadmap"
                 className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] text-sm font-medium text-slate-100 bg-slate-900/90 border border-slate-700 hover:border-sky-500/60 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
-                <span>Open Study Roadmap</span>
+                <span>Open My Checklist</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>
@@ -102,10 +100,10 @@ export function HeroSection() {
                 <div className="w-full h-full min-h-[320px] flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-8 text-center">
                   <Cpu className="w-10 h-10 text-orange-400 mb-3" />
                   <p className="font-display text-lg font-semibold text-white">
-                    Microprocessor &amp; Rust Instrumentation Lab
+                    Darth Rustic · Beginner Learning Lab
                   </p>
                   <p className="text-xs text-slate-400 mt-1">
-                    University of Nairobi · Embedded HAL · Zero-Copy Telemetry
+                    University of Nairobi · Microprocessor Tech &amp; Instrumentation
                   </p>
                 </div>
               )}

@@ -42,22 +42,22 @@ const FOCUS_TRACKS: {
 }[] = [
   {
     id: 'embedded-instrumentation',
-    label: 'Embedded & Instrumentation',
+    label: 'Beginner Microprocessor Track',
     recommendedPhases: ['phase-1', 'phase-2', 'phase-3', 'phase-5'],
   },
   {
     id: 'systems-core',
-    label: 'Core Systems & Storage',
+    label: 'Core Rust Basics',
     recommendedPhases: ['phase-1', 'phase-2', 'phase-3', 'phase-5'],
   },
   {
     id: 'async-networking',
-    label: 'Async & Networking',
+    label: 'Web & Networking Basics',
     recommendedPhases: ['phase-1', 'phase-2', 'phase-4'],
   },
   {
     id: 'full-curriculum',
-    label: 'Full 5-Phase Curriculum',
+    label: 'Complete Beginner Path',
     recommendedPhases: ['phase-1', 'phase-2', 'phase-3', 'phase-4', 'phase-5'],
   },
 ];
@@ -231,7 +231,7 @@ export function RoadmapSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-emerald-700 mb-2">
-              03. Individual Learning Path &amp; Syllabus
+              04. Individual Learning Path &amp; Syllabus
             </p>
             <h2
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900"

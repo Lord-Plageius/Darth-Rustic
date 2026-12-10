@@ -71,13 +71,13 @@ export function NotesAndFooterSection({
         <div className="max-w-6xl mx-auto px-6">
           <div className="max-w-xl mb-10">
             <p className="text-xs font-medium text-sky-700 mb-2">
-              05. Engineering Field Notes
+              06. Beginner Cheat Sheets
             </p>
             <h2
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900"
               style={{ textWrap: 'balance' }}
             >
-              Deep-dive Rust patterns for firmware &amp; instrumentation
+              Three core ideas that make Rust click
             </h2>
           </div>
 

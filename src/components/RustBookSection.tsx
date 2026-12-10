@@ -96,18 +96,18 @@ export function RustBookSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-orange-700 mb-2">
-              02. Complete Rust Book Companion (Chapters 1–21)
+              02. The Whole Rust Book Made Simple (Chapters 1–21)
             </p>
             <h2
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900"
               style={{ textWrap: 'balance' }}
             >
-              The Rust Programming Language, mapped to microprocessor labs
+              All 21 chapters in plain English, plus microprocessor lab tips
             </h2>
             <p className="text-sm leading-relaxed text-slate-600 mt-3">
-              Every chapter of the complete 21-chapter Rust Book organized by part, paired with
-              University of Nairobi Microprocessor Technology &amp; Instrumentation course
-              connections. Progress and quiz results are tracked exclusively per signed-in learner.
+              Start at Chapter 1 and go at your own pace. Every chapter summarizes the big idea,
+              shows a tiny code example, links it to your UoN Microprocessor &amp; Instrumentation
+              labs, and ends with one quick check question.
             </p>
           </div>
 

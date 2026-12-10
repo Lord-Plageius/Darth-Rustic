@@ -9,9 +9,9 @@ export function Header() {
   const navItems = [
     { href: '#projects', label: 'Projects' },
     { href: '#book', label: 'The Book' },
+    { href: '#videos', label: 'Videos' },
     { href: '#roadmap', label: 'Roadmap' },
     { href: '#concepts', label: 'Memory Lab' },
-    { href: '#notes', label: 'Field Notes' },
   ];
 
   const handleAuthAction = () => {

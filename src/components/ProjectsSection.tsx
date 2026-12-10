@@ -8,10 +8,10 @@ import {
 
 const CATEGORIES: ProjectCategory[] = [
   'All Works',
-  'Instrumentation',
-  'Storage & I/O',
+  'Microprocessors',
+  'Data Logging',
   'Networking',
-  'Tooling',
+  'Study Tools',
 ];
 
 const ACCENT_STYLES: Record<
@@ -63,13 +63,13 @@ export function ProjectsSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-xl">
             <p className="text-xs font-medium text-sky-700 mb-2">
-              01. Instrumentation &amp; Systems Portfolio
+              01. Starter &amp; Lab Projects
             </p>
             <h2
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900"
               style={{ textWrap: 'balance' }}
             >
-              Production crates &amp; microprocessor builds
+              Small Rust builds you can actually understand
             </h2>
           </div>
 
