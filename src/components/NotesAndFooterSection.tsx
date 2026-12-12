@@ -142,11 +142,14 @@ export function NotesAndFooterSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-300">
-            <a href="#projects" className="hover:text-white transition-colors">
-              Projects
+            <a href="#exercises" className="hover:text-white transition-colors">
+              Exercises
             </a>
             <a href="#book" className="hover:text-white transition-colors">
               The Book
+            </a>
+            <a href="#videos" className="hover:text-white transition-colors">
+              Videos
             </a>
             <a href="#roadmap" className="hover:text-white transition-colors">
               Roadmap

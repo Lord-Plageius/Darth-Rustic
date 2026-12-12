@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   AlertTriangle,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Lock,
+  Pause,
+  Play,
   RotateCcw,
   Unlock,
 } from 'lucide-react';
@@ -14,6 +17,7 @@ export function OwnershipLabSection() {
   const [scenarioId, setScenarioId] = useState(OWNERSHIP_SCENARIOS[0].id);
   const [mode, setMode] = useState<'valid' | 'broken'>('valid');
   const [stepIndex, setStepIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const scenario =
     OWNERSHIP_SCENARIOS.find((s) => s.id === scenarioId) || OWNERSHIP_SCENARIOS[0];
@@ -31,15 +35,38 @@ export function OwnershipLabSection() {
   const safeStepIndex = Math.min(stepIndex, steps.length - 1);
   const currentStep = steps[safeStepIndex];
 
+  useEffect(() => {
+    if (!isPlaying) return;
+    const timer = window.setInterval(() => {
+      setStepIndex((prev) => {
+        if (prev >= steps.length - 1) {
+          setIsPlaying(false);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, steps.length]);
+
   const handleSelectScenario = (id: string) => {
+    setIsPlaying(false);
     setScenarioId(id);
     setMode('valid');
     setStepIndex(0);
   };
 
   const handleToggleMode = (nextMode: 'valid' | 'broken') => {
+    setIsPlaying(false);
     setMode(nextMode);
     setStepIndex(0);
+  };
+
+  const handlePlayToggle = () => {
+    if (!isPlaying && safeStepIndex >= steps.length - 1) {
+      setStepIndex(0);
+    }
+    setIsPlaying((prev) => !prev);
   };
 
   const getSlotStateLabel = (state: string) => {
@@ -82,8 +109,8 @@ export function OwnershipLabSection() {
               See how Rust thinks about memory, step by step
             </h2>
             <p className="text-sm leading-relaxed text-slate-300 mt-3">
-              Click Step Forward to watch what happens line by line. You can even test a broken
-              example to see why Rust protects you before your code runs.
+              Press Auto-Play or Step Forward to watch what happens line by line. You can even test
+              a broken example to see why Rust protects you before your code runs.
             </p>
           </div>
 
@@ -143,7 +170,31 @@ export function OwnershipLabSection() {
               <div className="inline-flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                  onClick={handlePlayToggle}
+                  className={`inline-flex items-center gap-1.5 px-3 h-10 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    isPlaying
+                      ? 'bg-amber-600 border-amber-500 text-white hover:bg-amber-500'
+                      : 'bg-orange-600 border-orange-500 text-white hover:bg-orange-500'
+                  }`}
+                >
+                  {isPlaying ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5" />
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Auto-Play</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIndex((i) => Math.max(0, i - 1));
+                  }}
                   disabled={safeStepIndex === 0}
                   aria-label="Step backward"
                   className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
@@ -155,7 +206,10 @@ export function OwnershipLabSection() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setStepIndex((i) => Math.min(steps.length - 1, i + 1))}
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIndex((i) => Math.min(steps.length - 1, i + 1));
+                  }}
                   disabled={safeStepIndex === steps.length - 1}
                   aria-label="Step forward"
                   className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
@@ -164,7 +218,10 @@ export function OwnershipLabSection() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStepIndex(0)}
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIndex(0);
+                  }}
                   aria-label="Reset steps"
                   className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 transition-colors"
                 >
@@ -206,6 +263,7 @@ export function OwnershipLabSection() {
                         key={`${scenario.id}-${activeMode}-${idx}`}
                         type="button"
                         onClick={() => {
+                          setIsPlaying(false);
                           const targetIdx = steps.findIndex((s) => s.lineIndex === idx);
                           if (targetIdx !== -1) setStepIndex(targetIdx);
                         }}
@@ -229,7 +287,7 @@ export function OwnershipLabSection() {
 
               <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
                 <p className="text-xs font-semibold text-sky-300 mb-1">
-                  Execution &amp; Borrow Checker Trace
+                  What is happening on this line
                 </p>
                 <p className="text-xs sm:text-sm leading-relaxed text-slate-200">
                   {currentStep.explanation}
@@ -247,7 +305,7 @@ export function OwnershipLabSection() {
                       Stack Frame
                     </h3>
                     <span className="text-[11px] font-mono text-slate-400">
-                      LIFO / Deterministic
+                      Fast Local Slots
                     </span>
                   </div>
 
@@ -256,15 +314,18 @@ export function OwnershipLabSection() {
                       const isInvalid =
                         slot.state === 'moved' || slot.state === 'dropped';
                       return (
-                        <div
+                        <motion.div
                           key={slot.name}
+                          initial={{ opacity: 0.5, y: 4 }}
+                          animate={{ opacity: isInvalid ? 0.6 : 1, y: 0 }}
+                          transition={{ duration: 0.18 }}
                           className={`p-3 rounded-xl border transition-colors ${
                             slot.state === 'borrowed-mut'
                               ? 'border-orange-500/60 bg-orange-950/40'
                               : slot.state === 'borrowed-shared'
                               ? 'border-sky-500/60 bg-sky-950/40'
                               : isInvalid
-                              ? 'border-slate-800 bg-slate-900/50 opacity-60'
+                              ? 'border-slate-800 bg-slate-900/50'
                               : 'border-emerald-500/40 bg-emerald-950/20'
                           }`}
                         >
@@ -289,7 +350,7 @@ export function OwnershipLabSection() {
                           <p className="font-mono text-xs text-slate-200 break-all">
                             {slot.value}
                           </p>
-                        </div>
+                        </motion.div>
                       );
                     })}
                   </div>
@@ -302,21 +363,24 @@ export function OwnershipLabSection() {
                       Heap Allocations
                     </h3>
                     <span className="text-[11px] font-mono text-slate-400">
-                      RAII Managed
+                      Growable Storage
                     </span>
                   </div>
 
                   {currentStep.heap.length === 0 ? (
                     <div className="p-6 rounded-xl border border-dashed border-slate-800 text-center">
                       <p className="text-xs text-slate-400">
-                        No heap buffers allocated yet. Primitives live directly on the stack.
+                        No heap buffers allocated yet. Simple values live right on the stack.
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-2.5">
                       {currentStep.heap.map((block) => (
-                        <div
+                        <motion.div
                           key={block.id}
+                          initial={{ opacity: 0.5, scale: 0.98 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ duration: 0.18 }}
                           className="p-3.5 rounded-xl border border-slate-700 bg-slate-900/80 space-y-2"
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -325,7 +389,7 @@ export function OwnershipLabSection() {
                             </span>
                             {typeof block.refCount === 'number' && (
                               <span className="font-mono text-[11px] text-sky-300 tabular-nums">
-                                strong_count: {block.refCount}
+                                shared owners: {block.refCount}
                               </span>
                             )}
                           </div>
@@ -337,17 +401,17 @@ export function OwnershipLabSection() {
                               {block.lockState === 'unlocked' ? (
                                 <>
                                   <Unlock className="w-3.5 h-3.5 text-emerald-400" />
-                                  <span>Mutex unlocked</span>
+                                  <span>Unlocked (Ready)</span>
                                 </>
                               ) : (
                                 <>
                                   <Lock className="w-3.5 h-3.5 text-orange-400" />
-                                  <span>Locked exclusively by Worker Thread</span>
+                                  <span>Locked by active thread</span>
                                 </>
                               )}
                             </div>
                           )}
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
                   )}
@@ -355,8 +419,8 @@ export function OwnershipLabSection() {
               </div>
 
               <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                <span>Rust 2024 Borrow Checker Model</span>
-                <span>Deterministic RAII Deallocation</span>
+                <span>Rust Borrow Checker</span>
+                <span>Automatic Cleanup on Exit</span>
               </div>
             </div>
           </div>

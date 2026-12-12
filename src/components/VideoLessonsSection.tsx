@@ -199,14 +199,29 @@ function parseYouTubeUrl(rawUrl: string): {
   return null;
 }
 
-export function VideoLessonsSection() {
+interface VideoLessonsSectionProps {
+  activeLectureId?: string;
+  onSelectLectureId?: (id: string) => void;
+  onJumpToVideoExercises?: () => void;
+}
+
+export function VideoLessonsSection({
+  activeLectureId,
+  onSelectLectureId,
+  onJumpToVideoExercises,
+}: VideoLessonsSectionProps = {}) {
   const { user } = useLearningPath();
   const customStorageKey = `darth_rustic_custom_videos_v2_${user?.uid || 'guest'}`;
   const watchedStorageKey = `darth_rustic_watched_lectures_${user?.uid || 'guest'}`;
 
   const [customEntries, setCustomEntries] = useState<VideoEntry[]>([]);
   const [watchedIds, setWatchedIds] = useState<string[]>([]);
-  const [activeId, setActiveId] = useState<string>(COURSE_LECTURES[0].id);
+  const [internalActiveId, setInternalActiveId] = useState<string>(COURSE_LECTURES[0].id);
+  const activeId = activeLectureId ?? internalActiveId;
+  const setActiveId = (nextId: string) => {
+    setInternalActiveId(nextId);
+    onSelectLectureId?.(nextId);
+  };
   const [resolvedTitles, setResolvedTitles] = useState<Record<string, string>>({});
   const [showAddForm, setShowAddForm] = useState(false);
   const [urlInput, setUrlInput] = useState('');
@@ -398,10 +413,18 @@ export function VideoLessonsSection() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 self-start">
-            <span className="text-xs text-slate-300 font-mono tabular-nums">
-              {watchedCourseCount}/12 watched
-            </span>
+          <div className="flex flex-wrap items-center gap-4 self-start">
+            <div className="space-y-1 min-w-[120px]">
+              <div className="flex items-center justify-between text-xs text-slate-300 font-mono tabular-nums">
+                <span>{watchedCourseCount}/12 watched</span>
+              </div>
+              <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300"
+                  style={{ width: `${Math.round((watchedCourseCount / 12) * 100)}%` }}
+                />
+              </div>
+            </div>
             <a
               href={activeEntry.watchUrl}
               target="_blank"
@@ -454,7 +477,17 @@ export function VideoLessonsSection() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {onJumpToVideoExercises && (
+                  <button
+                    type="button"
+                    onClick={onJumpToVideoExercises}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium rounded-lg border border-sky-500/40 bg-sky-950/60 text-sky-200 hover:bg-sky-900/70 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <span>Practice Exercises</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => toggleWatched(activeEntry.id)}

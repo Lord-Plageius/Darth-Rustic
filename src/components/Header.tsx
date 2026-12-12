@@ -7,7 +7,7 @@ export function Header() {
   const { authReady, user, signIn, signOutUser } = useLearningPath();
 
   const navItems = [
-    { href: '#projects', label: 'Projects' },
+    { href: '#exercises', label: 'Exercises' },
     { href: '#book', label: 'The Book' },
     { href: '#videos', label: 'Videos' },
     { href: '#roadmap', label: 'Roadmap' },

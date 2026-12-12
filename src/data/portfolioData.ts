@@ -1,34 +1,23 @@
-export type ProjectCategory =
-  | 'All Works'
-  | 'Microprocessors'
-  | 'Data Logging'
-  | 'Networking'
-  | 'Study Tools';
+export type ExerciseSource = 'all' | 'video' | 'book';
 
-export interface ProjectBenchmark {
-  metric: string;
-  result: string;
-  baseline: string;
-}
-
-export interface RustProject {
+export interface BeginnerExercise {
   id: string;
+  source: 'video' | 'book';
+  sourceLabel: string;
   title: string;
-  category: Exclude<ProjectCategory, 'All Works'>;
-  year: string;
-  license: string;
-  edition: string;
+  duration: string;
+  difficulty: 'First Step' | 'Beginner';
   accentTone: 'orange' | 'sky' | 'emerald' | 'amber';
   summary: string;
-  architectureNote: string;
-  imageUrl?: string;
-  imageAlt?: string;
-  crates: string[];
-  featured?: boolean;
-  benchmarks: ProjectBenchmark[];
-  codeTitle: string;
-  codeSnippet: string;
-  repoSlug: string;
+  goal: string;
+  steps: string[];
+  linkedChapter?: number;
+  linkedLectureId?: string;
+  linkedLectureNum?: number;
+  starterTitle: string;
+  starterCode: string;
+  solutionCode: string;
+  expectedOutput: string;
 }
 
 export interface FieldNote {
@@ -47,218 +36,388 @@ export interface FieldNote {
 
 export const HERO_MEDIA = {
   imageUrl: '/src/assets/images/hero_systems_studio_1796913353140.jpg',
-  imageAlt: 'Precision anodized aluminum heatsink fins and matte copper thermal busbars in studio light',
-  caption: 'Beginner-Friendly Rust · Microprocessor Labs · Step-by-Step Book Guide',
+  imageAlt:
+    'Precision anodized aluminum heatsink fins and matte copper thermal busbars in studio light',
+  caption: 'Beginner-Friendly Rust · 12 Video Lectures · 21 Book Chapters · Guided Exercises',
 };
 
 export const HERO_METRICS = [
   {
+    value: '12 Lectures',
+    tone: 'sky' as const,
+    label: 'Video lessons ordered from Lecture 1 to 12 with quick watch tracking',
+  },
+  {
     value: '21 Chapters',
     tone: 'orange' as const,
-    label: 'The whole Rust Book broken into short, beginner-friendly lessons and quizzes',
+    label: 'The complete Rust Book explained in plain English with 1-minute quizzes',
   },
   {
-    value: '6 Projects',
-    tone: 'sky' as const,
-    label: 'Simple sensor, signal, and terminal practice builds to learn from',
-  },
-  {
-    value: '24 Steps',
+    value: '8 Exercises',
     tone: 'emerald' as const,
-    label: 'Guided checklist starting from printing "Hello, world!" to hardware labs',
+    label: 'Small practice drills paired directly with your video lessons or the book',
   },
   {
     value: 'Private Path',
     tone: 'amber' as const,
-    label: 'Each student signs in to track only their own chapters, notes, and pace',
+    label: 'Sign in so only your own chapters, notes, and study progress are saved',
   },
 ];
 
-export const RUST_PROJECTS: RustProject[] = [
+export const BEGINNER_EXERCISES: BeginnerExercise[] = [
   {
-    id: 'aurora-dsp',
-    title: 'Tone & Signal Lab — Simple Audio Wave Generator',
-    category: 'Microprocessors',
-    year: '2026',
-    license: 'MIT',
-    edition: 'Rust 2024',
-    accentTone: 'amber',
-    featured: true,
-    summary:
-      'A starter digital signal project that generates clean sound waves and smooths noisy sensor readings using simple loops and basic math.',
-    architectureNote:
-      'Built with plain arrays and simple for-loops so beginners can see how sound and sensor signals are processed one sample at a time without needing complex memory setup.',
-    imageUrl: '/src/assets/images/project_wasm_audio_1796913353511.jpg',
-    imageAlt: 'Brushed aluminum digital signal processing module with crisp amber waveform display',
-    crates: ['micromath', 'fixed'],
-    benchmarks: [
-      { metric: 'Update Speed', result: '0.24 ms', baseline: 'Smooth real-time' },
-      { metric: 'Extra Memory Used', result: '0 bytes', baseline: 'Fixed array only' },
-      { metric: 'Difficulty Level', result: 'Beginner', baseline: 'Ch. 3 & 5 concepts' },
-    ],
-    codeTitle: 'src/filter.rs — Smoothing noisy sensor readings',
-    codeSnippet: `pub fn average_samples(samples: &[f32]) -> f32 {
-    let mut total = 0.0;
-    for &value in samples {
-        total += value;
-    }
-    total / samples.len() as f32
-}`,
-    repoSlug: 'darth-rustic/tone-signal-lab',
-  },
-  {
-    id: 'ferrickv',
-    title: 'SensorLog — Simple Temperature & Voltage Saver',
-    category: 'Data Logging',
-    year: '2026',
-    license: 'Apache-2.0',
-    edition: 'Rust 2024',
+    id: 'vid-ex-1',
+    source: 'video',
+    sourceLabel: 'Video Lectures 1–3',
+    title: 'Hello Rust & Your First Cargo Print',
+    duration: '10 min',
+    difficulty: 'First Step',
     accentTone: 'orange',
     summary:
-      'A clean data logger that saves timestamped lab readings (like voltage and temperature) to a file safely without losing data if power drops.',
-    architectureNote:
-      'Uses Rust Result types to check if a file opened cleanly and warns you right away if a disk write fails—great practice for Chapter 9 error handling.',
-    imageUrl: '/src/assets/images/project_kv_engine_1796913353251.jpg',
-    imageAlt: 'Isometric rendering of layered solid-state memory blocks and structured storage cells',
-    crates: ['std::fs', 'serde'],
-    benchmarks: [
-      { metric: 'Read Speed', result: '0.18 ms', baseline: 'Instant lookup' },
-      { metric: 'Crash Safety', result: 'Verified', baseline: 'Checks every write' },
-      { metric: 'Difficulty Level', result: 'Beginner+', baseline: 'Ch. 8 & 9 concepts' },
+      'Create a brand-new Rust project with Cargo and print your name, course, and a friendly welcome line.',
+    goal: 'Practice running cargo new, editing src/main.rs, and printing formatted text with println!.',
+    steps: [
+      'Open your terminal and run: cargo new hello_uon && cd hello_uon',
+      'Replace main() in src/main.rs with your own name and course greeting.',
+      'Run cargo run and verify your greeting prints cleanly.',
     ],
-    codeTitle: 'src/logger.rs — Saving one sensor reading safely',
-    codeSnippet: `use std::fs::OpenOptions;
-use std::io::Write;
-
-pub fn save_reading(millivolts: u16) -> std::io::Result<()> {
-    let mut file = OpenOptions::new().create(true).append(true).open("lab.txt")?;
-    writeln!(file, "reading_mv={millivolts}")
+    linkedLectureId: 'lec-01',
+    linkedLectureNum: 1,
+    linkedChapter: 1,
+    starterTitle: 'src/main.rs — Lecture 1 starter',
+    starterCode: `fn main() {
+    let student = "Darth Rustic";
+    let lab_room = 104;
+    // TODO: Print your greeting using {student} and {lab_room}
+    println!("Hello, Rust!");
 }`,
-    repoSlug: 'darth-rustic/sensor-log',
+    solutionCode: `fn main() {
+    let student = "Darth Rustic";
+    let lab_room = 104;
+    println!("Welcome {student}! Ready for Lab {lab_room}.");
+}`,
+    expectedOutput: 'Welcome Darth Rustic! Ready for Lab 104.',
   },
   {
-    id: 'velox-proxy',
-    title: 'LabBridge — Local Sensor Telemetry Forwarder',
-    category: 'Networking',
-    year: '2026',
-    license: 'MIT',
-    edition: 'Rust 2024',
+    id: 'vid-ex-2',
+    source: 'video',
+    sourceLabel: 'Video Lectures 4–6',
+    title: 'Locked vs Changeable Sensor Values',
+    duration: '15 min',
+    difficulty: 'First Step',
     accentTone: 'sky',
     summary:
-      'A lightweight network tool that listens for microcontroller readings over TCP and forwards them to a dashboard on your laptop.',
-    architectureNote:
-      'Starts with standard library TcpListener (covered in Chapter 21 of the book) so you can understand sockets before learning async libraries.',
-    imageUrl: '/src/assets/images/project_async_proxy_1796913353852.jpg',
-    imageAlt: 'Parallel fiber-optic data channels through a precision machined routing manifold',
-    crates: ['std::net', 'tokio'],
-    benchmarks: [
-      { metric: 'Response Time', result: '1.1 ms', baseline: 'Local Wi-Fi / LAN' },
-      { metric: 'Memory Footprint', result: 'Low (48 MB)', baseline: 'Light on laptop' },
-      { metric: 'Difficulty Level', result: 'Intermediate', baseline: 'Ch. 16 & 21 concepts' },
+      'See why Rust locks variables by default and use mut to update a counter inside a simple loop.',
+    goal: 'Understand let vs let mut and repeat work safely using a for loop.',
+    steps: [
+      'Keep max_voltage unchangeable with let so nobody edits it by mistake.',
+      'Add mut to reading_count so it can increase from 1 to 3 inside a loop.',
+      'Print each step clearly using println!.',
     ],
-    codeTitle: 'src/server.rs — Accepting a lab board connection',
-    codeSnippet: `use std::net::TcpListener;
+    linkedLectureId: 'lec-04',
+    linkedLectureNum: 4,
+    linkedChapter: 3,
+    starterTitle: 'src/main.rs — Variables & loops drill',
+    starterCode: `fn main() {
+    let max_voltage = 5;
+    let reading_count = 0; // Hint: make this changeable!
 
-pub fn wait_for_board() -> std::io::Result<()> {
-    let listener = TcpListener::bind("127.0.0.1:7878")?;
-    for stream in listener.incoming() {
-        let _conn = stream?;
-        println!("Microcontroller connected!");
+    for step in 1..=3 {
+        // reading_count += 1;
+        println!("Step {step} checked (max {max_voltage}V)");
     }
-    Ok(())
 }`,
-    repoSlug: 'darth-rustic/lab-bridge',
+    solutionCode: `fn main() {
+    let max_voltage = 5;
+    let mut reading_count = 0;
+
+    for step in 1..=3 {
+        reading_count += 1;
+        println!("Reading #{reading_count}: Step {step} (max {max_voltage}V)");
+    }
+}`,
+    expectedOutput: `Reading #1: Step 1 (max 5V)
+Reading #2: Step 2 (max 5V)
+Reading #3: Step 3 (max 5V)`,
   },
   {
-    id: 'strata-prof',
-    title: 'SpeedCheck — Friendly Program Timer & Profiler',
-    category: 'Study Tools',
-    year: '2025',
-    license: 'Apache-2.0',
-    edition: 'Rust 1.84',
+    id: 'vid-ex-3',
+    source: 'video',
+    sourceLabel: 'Video Lectures 7–9',
+    title: 'Borrow a Label Without Losing It',
+    duration: '20 min',
+    difficulty: 'Beginner',
     accentTone: 'emerald',
     summary:
-      'A terminal tool that measures how many milliseconds each step of your Rust program takes so you can spot slow loops early.',
-    architectureNote:
-      'Wraps std::time::Instant around your functions and prints an easy-to-read summary table right in your terminal.',
-    imageUrl: '/src/assets/images/project_cli_profiler_1796913354134.jpg',
-    imageAlt: 'Architectural sculpture of stepped slate and bronze strata representing timing layers',
-    crates: ['std::time', 'clap'],
-    benchmarks: [
-      { metric: 'Timing Precision', result: 'Nanoseconds', baseline: 'std::time::Instant' },
-      { metric: 'Setup Time', result: '2 lines', baseline: 'Drop-in helper' },
-      { metric: 'Difficulty Level', result: 'Beginner', baseline: 'Ch. 12 CLI concepts' },
+      'Fix a classic beginner ownership mistake by letting a helper function borrow (&String) instead of taking ownership.',
+    goal: 'Learn how & passes a read-only peek so you can keep using your variable afterward.',
+    steps: [
+      'Notice how passing sensor_name directly moves it out of main().',
+      'Change the function parameter to label: &String and pass &sensor_name.',
+      'Confirm you can print sensor_name a second time in main().',
     ],
-    codeTitle: 'src/timer.rs — Measuring how fast a function runs',
-    codeSnippet: `use std::time::Instant;
-
-pub fn time_step<F: FnOnce()>(label: &str, work: F) {
-    let start = Instant::now();
-    work();
-    println!("{label} finished in {:?}", start.elapsed());
-}`,
-    repoSlug: 'darth-rustic/speed-check',
-  },
-  {
-    id: 'stm-dma-scope',
-    title: 'Blink & Read — Beginner Microcontroller Starter',
-    category: 'Microprocessors',
-    year: '2026',
-    license: 'MIT',
-    edition: 'Rust 2024',
-    accentTone: 'sky',
-    summary:
-      'A clean starter template for blinking an LED and checking a push-button or voltage pin on a microcontroller without confusing setup steps.',
-    architectureNote:
-      'Uses readable helper functions like turn_on() and read_pin() so UoN microprocessor students can focus on hardware logic first.',
-    crates: ['embedded-hal', 'cortex-m'],
-    benchmarks: [
-      { metric: 'Sample Speed', result: '1,000 Hz', baseline: '1 ms loop' },
-      { metric: 'Setup Mistakes', result: 'Caught early', baseline: 'Checked by Rust' },
-      { metric: 'Difficulty Level', result: 'Beginner', baseline: 'Ch. 5 & 6 enums' },
-    ],
-    codeTitle: 'src/gpio.rs — Simple LED state helper',
-    codeSnippet: `pub enum LedState {
-    On,
-    Off,
+    linkedLectureId: 'lec-07',
+    linkedLectureNum: 7,
+    linkedChapter: 4,
+    starterTitle: 'src/main.rs — Borrowing practice',
+    starterCode: `fn show_label(label: String) {
+    println!("Active sensor: {label}");
 }
 
-pub fn toggle(current: LedState) -> LedState {
-    match current {
-        LedState::On => LedState::Off,
-        LedState::Off => LedState::On,
-    }
+fn main() {
+    let sensor_name = String::from("Temp-Probe-A");
+    show_label(sensor_name);
+    // Fix show_label so this line compiles too!
+    // println!("Still available: {sensor_name}");
 }`,
-    repoSlug: 'darth-rustic/blink-and-read',
+    solutionCode: `fn show_label(label: &String) {
+    println!("Active sensor: {label}");
+}
+
+fn main() {
+    let sensor_name = String::from("Temp-Probe-A");
+    show_label(&sensor_name);
+    println!("Still available: {sensor_name}");
+}`,
+    expectedOutput: `Active sensor: Temp-Probe-A
+Still available: Temp-Probe-A`,
   },
   {
-    id: 'ringbus',
-    title: 'SampleQueue — Fixed-Size Sensor History Buffer',
-    category: 'Data Logging',
-    year: '2025',
-    license: 'Apache-2.0',
-    edition: 'Rust 1.84',
+    id: 'vid-ex-4',
+    source: 'video',
+    sourceLabel: 'Video Lectures 10–12',
+    title: 'Button States with Enum & Match',
+    duration: '20 min',
+    difficulty: 'Beginner',
+    accentTone: 'amber',
+    summary:
+      'Model a push button with two clear states and let match guide what your program prints for each one.',
+    goal: 'Combine an enum with match so Rust guarantees every case is handled.',
+    steps: [
+      'Create an enum named ButtonState with Pressed and Released.',
+      'Write a describe_button function using match on ButtonState.',
+      'Test both Pressed and Released inside main().',
+    ],
+    linkedLectureId: 'lec-10',
+    linkedLectureNum: 10,
+    linkedChapter: 6,
+    starterTitle: 'src/main.rs — Enum & match drill',
+    starterCode: `enum ButtonState {
+    Pressed,
+    Released,
+}
+
+fn describe_button(state: ButtonState) {
+    // TODO: Use match to print a message for each state
+}
+
+fn main() {
+    describe_button(ButtonState::Pressed);
+}`,
+    solutionCode: `enum ButtonState {
+    Pressed,
+    Released,
+}
+
+fn describe_button(state: ButtonState) {
+    match state {
+        ButtonState::Pressed => println!("LED ON: Button is pressed!"),
+        ButtonState::Released => println!("LED OFF: Button released."),
+    }
+}
+
+fn main() {
+    describe_button(ButtonState::Pressed);
+    describe_button(ButtonState::Released);
+}`,
+    expectedOutput: `LED ON: Button is pressed!
+LED OFF: Button released.`,
+  },
+  {
+    id: 'book-ex-1',
+    source: 'book',
+    sourceLabel: 'Rust Book · Ch. 3',
+    title: 'Celsius to Fahrenheit Converter',
+    duration: '15 min',
+    difficulty: 'First Step',
+    accentTone: 'orange',
+    summary:
+      'One of the official Chapter 3 exercises from the Rust Book: write a reusable function to convert temperatures.',
+    goal: 'Practice writing functions with parameters, return types (-> f64), and decimal math.',
+    steps: [
+      'Write fn to_fahrenheit(celsius: f64) -> f64 using (celsius * 1.8) + 32.0.',
+      'Notice the final expression has no semicolon so Rust returns it automatically.',
+      'Call your function with 25.0 (room temperature) and print the result.',
+    ],
+    linkedChapter: 3,
+    linkedLectureId: 'lec-03',
+    linkedLectureNum: 3,
+    starterTitle: 'src/main.rs — Book Ch. 3 exercise',
+    starterCode: `fn to_fahrenheit(celsius: f64) -> f64 {
+    // TODO: Return (celsius * 1.8) + 32.0
+    0.0
+}
+
+fn main() {
+    let room_c = 25.0;
+    println!("{room_c} C = {} F", to_fahrenheit(room_c));
+}`,
+    solutionCode: `fn to_fahrenheit(celsius: f64) -> f64 {
+    (celsius * 1.8) + 32.0
+}
+
+fn main() {
+    let room_c = 25.0;
+    println!("{room_c} C = {:.1} F", to_fahrenheit(room_c));
+}`,
+    expectedOutput: '25 C = 77.0 F',
+  },
+  {
+    id: 'book-ex-2',
+    source: 'book',
+    sourceLabel: 'Rust Book · Ch. 4',
+    title: 'First Word Slice Helper',
+    duration: '20 min',
+    difficulty: 'Beginner',
+    accentTone: 'sky',
+    summary:
+      'From Chapter 4 of the Rust Book: grab the first word of a sentence using a string slice (&str) without copying text.',
+    goal: 'Learn how slices point cleanly to part of an existing string.',
+    steps: [
+      'Loop over text.as_bytes().iter().enumerate() to find the first space byte (b\' \').',
+      'Return &text[0..i] when a space is found, or &text[..] if there are no spaces.',
+      'Test it with "READ PIN4" to extract "READ".',
+    ],
+    linkedChapter: 4,
+    linkedLectureId: 'lec-06',
+    linkedLectureNum: 6,
+    starterTitle: 'src/main.rs — Book Ch. 4 slice drill',
+    starterCode: `fn first_word(text: &str) -> &str {
+    for (i, &byte) in text.as_bytes().iter().enumerate() {
+        if byte == b' ' {
+            return &text[0..i];
+        }
+    }
+    text
+}
+
+fn main() {
+    let cmd = "READ PIN4";
+    println!("Command: {}", first_word(cmd));
+}`,
+    solutionCode: `fn first_word(text: &str) -> &str {
+    for (i, &byte) in text.as_bytes().iter().enumerate() {
+        if byte == b' ' {
+            return &text[0..i];
+        }
+    }
+    text
+}
+
+fn main() {
+    let cmd = "READ PIN4";
+    println!("Command: {}", first_word(cmd));
+}`,
+    expectedOutput: 'Command: READ',
+  },
+  {
+    id: 'book-ex-3',
+    source: 'book',
+    sourceLabel: 'Rust Book · Ch. 5',
+    title: 'Board Dimensions & Area Struct',
+    duration: '20 min',
+    difficulty: 'Beginner',
     accentTone: 'emerald',
     summary:
-      'A simple circular buffer that keeps the newest 100 sensor readings in memory and overwrites the oldest reading automatically when full.',
-    architectureNote:
-      'Great for learning arrays, indexing, and modulo wrap-around (%) without needing advanced unsafe code.',
-    crates: ['std::collections::VecDeque'],
-    benchmarks: [
-      { metric: 'History Capacity', result: '100 samples', baseline: 'Fixed memory' },
-      { metric: 'Push Time', result: 'Constant O(1)', baseline: 'Never resizes' },
-      { metric: 'Difficulty Level', result: 'Beginner', baseline: 'Ch. 8 collections' },
+      'Build the classic Chapter 5 Rectangle struct with an area() method to measure circuit board footprints.',
+    goal: 'Group width and height inside a struct and attach a method using impl.',
+    steps: [
+      'Define struct Board { width_mm: u32, height_mm: u32 }.',
+      'Add impl Board with fn area(&self) -> u32.',
+      'Create a 68 x 53 mm board and print its area in square millimeters.',
     ],
-    codeTitle: 'src/history.rs — Keeping the latest N readings',
-    codeSnippet: `use std::collections::VecDeque;
+    linkedChapter: 5,
+    linkedLectureId: 'lec-08',
+    linkedLectureNum: 8,
+    starterTitle: 'src/main.rs — Book Ch. 5 struct exercise',
+    starterCode: `struct Board {
+    width_mm: u32,
+    height_mm: u32,
+}
 
-pub fn push_reading(history: &mut VecDeque<u16>, value: u16, max_len: usize) {
-    if history.len() == max_len {
-        history.pop_front();
+impl Board {
+    fn area(&self) -> u32 {
+        // TODO: multiply width_mm and height_mm
+        0
     }
-    history.push_back(value);
+}
+
+fn main() {
+    let uno = Board { width_mm: 68, height_mm: 53 };
+    println!("Board footprint: {} mm^2", uno.area());
 }`,
-    repoSlug: 'darth-rustic/sample-queue',
+    solutionCode: `struct Board {
+    width_mm: u32,
+    height_mm: u32,
+}
+
+impl Board {
+    fn area(&self) -> u32 {
+        self.width_mm * self.height_mm
+    }
+}
+
+fn main() {
+    let uno = Board { width_mm: 68, height_mm: 53 };
+    println!("Board footprint: {} mm^2", uno.area());
+}`,
+    expectedOutput: 'Board footprint: 3604 mm^2',
+  },
+  {
+    id: 'book-ex-4',
+    source: 'book',
+    sourceLabel: 'Rust Book · Ch. 8 & 9',
+    title: 'Average Readings List & Safe Parse',
+    duration: '25 min',
+    difficulty: 'Beginner',
+    accentTone: 'amber',
+    summary:
+      'Combine Chapter 8 Vectors and Chapter 9 Result handling to store sample numbers and average them without crashing.',
+    goal: 'Store a growable list in Vec<f32> and safely handle empty lists or bad number text.',
+    steps: [
+      'Push 3 voltage samples into vec![3.2, 3.3, 3.4].',
+      'Sum them with a for loop and divide by samples.len() as f32.',
+      'Try parsing "3300" using .parse::<u16>() with match to handle Ok / Err.',
+    ],
+    linkedChapter: 8,
+    linkedLectureId: 'lec-11',
+    linkedLectureNum: 11,
+    starterTitle: 'src/main.rs — Book Ch. 8 & 9 exercise',
+    starterCode: `fn main() {
+    let samples = vec![3.2_f32, 3.3, 3.4];
+    let mut sum = 0.0;
+    for &v in &samples {
+        sum += v;
+    }
+    let avg = sum / samples.len() as f32;
+    println!("Average: {avg:.2} V");
+}`,
+    solutionCode: `fn main() {
+    let samples = vec![3.2_f32, 3.3, 3.4];
+    let mut sum = 0.0;
+    for &v in &samples {
+        sum += v;
+    }
+    let avg = sum / samples.len() as f32;
+    println!("Average: {avg:.2} V");
+
+    match "3300".parse::<u16>() {
+        Ok(mv) => println!("Parsed: {mv} mV"),
+        Err(_) => println!("Not a valid millivolt reading"),
+    }
+}`,
+    expectedOutput: `Average: 3.30 V
+Parsed: 3300 mV`,
   },
 ];
 

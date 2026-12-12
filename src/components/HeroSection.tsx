@@ -1,16 +1,21 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, Cpu } from 'lucide-react';
-import { HERO_MEDIA, HERO_METRICS } from '../data/portfolioData';
+import { motion } from 'motion/react';
+import { BookOpen, Code2, Cpu, PlayCircle } from 'lucide-react';
+import { ExerciseSource, HERO_MEDIA, HERO_METRICS } from '../data/portfolioData';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onSelectExerciseTrack: (source: ExerciseSource) => void;
+}
+
+export function HeroSection({ onSelectExerciseTrack }: HeroSectionProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
   const marqueeItems = [
     'Start from Zero · No Experience Needed',
-    'University of Nairobi · Microprocessor Tech & Instrumentation',
+    '12 Ordered Video Lectures',
     'Complete 21-Chapter Rust Book',
-    'Simple Step-by-Step Memory Visualizer',
-    'Practical Sensor & Terminal Drills',
+    'Video & Book Practice Exercises',
+    'University of Nairobi · Microprocessor Tech & Instrumentation',
   ];
 
   const toneClasses = {
@@ -25,7 +30,7 @@ export function HeroSection() {
       id="top"
       className="relative bg-[#0B111A] text-slate-100 border-b border-slate-800 overflow-hidden"
     >
-      {/* Subtle architectural hardware grid & directional ambient accents */}
+      {/* Subtle architectural grid & directional ambient color washes */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-20"
@@ -37,17 +42,26 @@ export function HeroSection() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -left-24 w-96 h-96 rounded-full bg-orange-600/15 blur-3xl"
+        className="pointer-events-none absolute -top-28 -left-24 w-[28rem] h-[28rem] rounded-full bg-orange-600/20 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-12 right-0 w-96 h-96 rounded-full bg-sky-500/12 blur-3xl"
+        className="pointer-events-none absolute top-12 right-0 w-[26rem] h-[26rem] rounded-full bg-sky-500/15 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-10 left-1/3 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl"
       />
 
       <div className="relative max-w-6xl mx-auto px-6 pt-12 pb-10 lg:pt-16 lg:pb-14">
         {/* Split-Screen Hero */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-between py-2">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28 }}
+            className="lg:col-span-6 flex flex-col justify-between py-2"
+          >
             <div>
               <p className="text-xs font-medium text-sky-300 tracking-wide mb-5">
                 Beginner Rust Guide · B.Sc. Microprocessor Technology &amp; Instrumentation (UoN)
@@ -59,34 +73,47 @@ export function HeroSection() {
                   textWrap: 'balance',
                 }}
               >
-                Learn Rust step by step, from your very first line to hardware labs.
+                Learn Rust step by step, through videos or the book.
               </h1>
               <p className="text-base leading-relaxed text-slate-300 max-w-xl mb-8">
-                New to Rust? Start right here. Explore simple starter projects, read all 21
-                chapters of the Rust Book explained in plain English, and follow your own personal
-                study checklist built around University of Nairobi microprocessor coursework.
+                New to Rust? Pick your lane and start right away. Watch the 12 ordered video
+                lectures, read all 21 chapters of the Rust Book in plain English, and practice
+                with simple beginner exercises saved to your own private study path.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href="#videos"
+                className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] text-sm font-medium text-white bg-orange-600 hover:bg-orange-500 rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B111A] focus-visible:ring-orange-500"
+              >
+                <PlayCircle className="w-4 h-4" />
+                <span>Watch Lectures 1–12</span>
+              </a>
               <a
                 href="#book"
-                className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] text-sm font-medium text-white bg-orange-600 hover:bg-orange-500 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B111A] focus-visible:ring-orange-500"
+                className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] text-sm font-medium text-slate-100 bg-slate-900/90 border border-slate-700 hover:border-sky-500/60 hover:bg-slate-800 rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
-                <BookOpen className="w-4 h-4" />
-                <span>Start at Chapter 1</span>
+                <BookOpen className="w-4 h-4 text-sky-400" />
+                <span>Read the Book</span>
               </a>
-              <a
-                href="#roadmap"
-                className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] text-sm font-medium text-slate-100 bg-slate-900/90 border border-slate-700 hover:border-sky-500/60 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+              <button
+                type="button"
+                onClick={() => onSelectExerciseTrack('video')}
+                className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] text-sm font-medium text-emerald-200 bg-emerald-950/50 border border-emerald-500/40 hover:bg-emerald-900/50 rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
-                <span>Open My Checklist</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
+                <Code2 className="w-4 h-4 text-emerald-400" />
+                <span>Practice Exercises</span>
+              </button>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="lg:col-span-6">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32, delay: 0.06 }}
+            className="lg:col-span-6"
+          >
             <div className="relative w-full min-h-[320px] lg:h-full rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-900">
               {!imgFailed ? (
                 <img
@@ -113,7 +140,7 @@ export function HeroSection() {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Full-Width 4-Column Proof Metrics Strip */}

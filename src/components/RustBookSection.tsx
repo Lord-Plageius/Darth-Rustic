@@ -20,7 +20,17 @@ import {
 } from '../data/rustBookData';
 import { useLearningPath } from '../context/LearningPathContext';
 
-export function RustBookSection() {
+interface RustBookSectionProps {
+  activeChapterNum?: number;
+  onSelectChapterNum?: (chapterNum: number) => void;
+  onJumpToBookExercises?: () => void;
+}
+
+export function RustBookSection({
+  activeChapterNum: controlledChapterNum,
+  onSelectChapterNum,
+  onJumpToBookExercises,
+}: RustBookSectionProps = {}) {
   const {
     authReady,
     user,
@@ -32,7 +42,14 @@ export function RustBookSection() {
 
   const [selectedPart, setSelectedPart] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeChapterNum, setActiveChapterNum] = useState<number>(1);
+  const [internalChapterNum, setInternalChapterNum] = useState<number>(1);
+  const activeChapterNum = controlledChapterNum ?? internalChapterNum;
+  const setActiveChapterNum = (next: number | ((prev: number) => number)) => {
+    const resolved =
+      typeof next === 'function' ? next(activeChapterNum) : next;
+    setInternalChapterNum(resolved);
+    onSelectChapterNum?.(resolved);
+  };
   const [copiedChapter, setCopiedChapter] = useState<number | null>(null);
 
   const readSet = useMemo(
@@ -451,31 +468,43 @@ export function RustBookSection() {
                 )}
               </div>
 
-              {/* Prev / Next Chapter Navigation */}
-              <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-4">
+              {/* Prev / Practice / Next Chapter Navigation */}
+              <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
                   disabled={activeChapter.number <= 1}
                   onClick={() => setActiveChapterNum((n) => Math.max(1, n - 1))}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Previous Chapter</span>
                 </button>
 
-                <button
-                  type="button"
-                  disabled={activeChapter.number >= RUST_BOOK_CHAPTERS.length}
-                  onClick={() =>
-                    setActiveChapterNum((n) =>
-                      Math.min(RUST_BOOK_CHAPTERS.length, n + 1)
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                >
-                  <span>Next Chapter</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {onJumpToBookExercises && (
+                    <button
+                      type="button"
+                      onClick={onJumpToBookExercises}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>Practice Book Exercises</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={activeChapter.number >= RUST_BOOK_CHAPTERS.length}
+                    onClick={() =>
+                      setActiveChapterNum((n) =>
+                        Math.min(RUST_BOOK_CHAPTERS.length, n + 1)
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <span>Next Chapter</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
           </article>
