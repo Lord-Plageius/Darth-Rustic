@@ -6,75 +6,49 @@
 import { useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LearningPathProvider } from './context/LearningPathContext';
-import { Header } from './components/Header';
+import { AppTab, Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { RustBookSection } from './components/RustBookSection';
+import { QuizSection } from './components/QuizSection';
+import { SandboxSection } from './components/SandboxSection';
 import { VideoLessonsSection } from './components/VideoLessonsSection';
 import { RoadmapSection } from './components/RoadmapSection';
 import { OwnershipLabSection } from './components/OwnershipLabSection';
-import { NotesAndFooterSection } from './components/NotesAndFooterSection';
-import { ExerciseSource } from './data/portfolioData';
+import { FlashcardsSection } from './components/FlashcardsSection';
+import { NotesSection, SiteFooter } from './components/NotesAndFooterSection';
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [contactOpen, setContactOpen] = useState(false);
-  const [exerciseSource, setExerciseSource] = useState<ExerciseSource>('all');
-  const [activeChapterNum, setActiveChapterNum] = useState<number>(1);
-  const [activeLectureId, setActiveLectureId] = useState<string>('lec-01');
 
-  const scrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const handleJumpToChapter = (chapterNum: number) => {
-    setActiveChapterNum(chapterNum);
-    scrollToSection('book');
-  };
-
-  const handleJumpToLecture = (lectureId: string) => {
-    setActiveLectureId(lectureId);
-    scrollToSection('videos');
-  };
-
-  const handleJumpToExercises = (source: ExerciseSource) => {
-    setExerciseSource(source);
-    scrollToSection('exercises');
+  const handleSelectTab = (tab: AppTab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   return (
     <ErrorBoundary>
       <LearningPathProvider>
         <div className="min-h-screen flex flex-col bg-[#F4F6FA] text-slate-900">
-          <Header />
-          <main className="flex-1">
-            <HeroSection onSelectExerciseTrack={handleJumpToExercises} />
-            <ProjectsSection
-              activeSource={exerciseSource}
-              onChangeSource={setExerciseSource}
-              onJumpToChapter={handleJumpToChapter}
-              onJumpToLecture={handleJumpToLecture}
-            />
-            <RustBookSection
-              activeChapterNum={activeChapterNum}
-              onSelectChapterNum={setActiveChapterNum}
-              onJumpToBookExercises={() => handleJumpToExercises('book')}
-            />
-            <VideoLessonsSection
-              activeLectureId={activeLectureId}
-              onSelectLectureId={setActiveLectureId}
-              onJumpToVideoExercises={() => handleJumpToExercises('video')}
-            />
-            <RoadmapSection />
-            <OwnershipLabSection />
-            <NotesAndFooterSection
-              contactOpen={contactOpen}
-              onOpenContact={() => setContactOpen(true)}
-              onCloseContact={() => setContactOpen(false)}
-            />
+          <Header activeTab={activeTab} onSelectTab={handleSelectTab} />
+          <main className="flex-1 flex flex-col">
+            {activeTab === 'home' && <HeroSection />}
+            {activeTab === 'exercises' && <ProjectsSection />}
+            {activeTab === 'book' && <RustBookSection />}
+            {activeTab === 'quiz' && <QuizSection />}
+            {activeTab === 'sandbox' && <SandboxSection />}
+            {activeTab === 'videos' && <VideoLessonsSection />}
+            {activeTab === 'roadmap' && <RoadmapSection />}
+            {activeTab === 'concepts' && <OwnershipLabSection />}
+            {activeTab === 'flashcards' && <FlashcardsSection />}
+            {activeTab === 'notes' && <NotesSection />}
           </main>
+          <SiteFooter
+            contactOpen={contactOpen}
+            onOpenContact={() => setContactOpen(true)}
+            onCloseContact={() => setContactOpen(false)}
+          />
         </div>
       </LearningPathProvider>
     </ErrorBoundary>

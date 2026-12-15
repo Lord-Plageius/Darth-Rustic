@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowUpRight,
-  BookOpen,
   Check,
   CheckCircle2,
   Circle,
@@ -10,7 +9,6 @@ import {
   Copy,
   Eye,
   EyeOff,
-  PlayCircle,
   Terminal,
   X,
 } from 'lucide-react';
@@ -21,13 +19,6 @@ import {
 } from '../data/portfolioData';
 import { useLearningPath } from '../context/LearningPathContext';
 
-interface ProjectsSectionProps {
-  activeSource: ExerciseSource;
-  onChangeSource: (source: ExerciseSource) => void;
-  onJumpToChapter: (chapterNum: number) => void;
-  onJumpToLecture: (lectureId: string) => void;
-}
-
 const SOURCE_TABS: { id: ExerciseSource; label: string }[] = [
   { id: 'all', label: 'All Exercises' },
   { id: 'video', label: 'Follow Video Exercises' },
@@ -36,39 +27,31 @@ const SOURCE_TABS: { id: ExerciseSource; label: string }[] = [
 
 const ACCENT_STYLES: Record<
   BeginnerExercise['accentTone'],
-  { text: string; bar: string; subtleBg: string }
+  { text: string; bar: string }
 > = {
   orange: {
     text: 'text-orange-700 hover:text-orange-800',
     bar: 'bg-orange-500',
-    subtleBg: 'bg-orange-50/60',
   },
   sky: {
     text: 'text-sky-700 hover:text-sky-800',
     bar: 'bg-sky-500',
-    subtleBg: 'bg-sky-50/60',
   },
   emerald: {
     text: 'text-emerald-700 hover:text-emerald-800',
     bar: 'bg-emerald-500',
-    subtleBg: 'bg-emerald-50/60',
   },
   amber: {
     text: 'text-amber-700 hover:text-amber-800',
     bar: 'bg-amber-500',
-    subtleBg: 'bg-amber-50/60',
   },
 };
 
-export function ProjectsSection({
-  activeSource,
-  onChangeSource,
-  onJumpToChapter,
-  onJumpToLecture,
-}: ProjectsSectionProps) {
+export function ProjectsSection() {
   const { user } = useLearningPath();
   const storageKey = `darth_rustic_exercises_${user?.uid || 'guest'}`;
 
+  const [activeSource, setActiveSource] = useState<ExerciseSource>('all');
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [selectedExercise, setSelectedExercise] = useState<BeginnerExercise | null>(null);
   const [showSolution, setShowSolution] = useState(false);
@@ -139,14 +122,14 @@ export function ProjectsSection({
   return (
     <section
       id="exercises"
-      className="py-16 lg:py-24 border-b border-slate-200 bg-gradient-to-b from-[#FFFBF6] via-[#F7F9FC] to-[#F4F6FA]"
+      className="py-14 lg:py-20 bg-gradient-to-b from-[#FFFBF6] via-[#F7F9FC] to-[#F4F6FA]"
     >
       <div className="max-w-6xl mx-auto px-6">
         {/* Section Header & Study Track Switcher */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-orange-700 mb-2">
-              01. Beginner Practice Exercises
+              Beginner Practice Exercises
             </p>
             <h2
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900"
@@ -155,8 +138,8 @@ export function ProjectsSection({
               Follow the video exercises or the book
             </h2>
             <p className="text-sm leading-relaxed text-slate-600 mt-3">
-              No overwhelming projects here—pick small, 10–25 minute coding drills that match
-              either your 12 video lectures or the Rust Book chapters.
+              Small, 10–25 minute coding drills paired with either your 12 video lectures or the
+              Rust Book chapters.
             </p>
           </div>
 
@@ -173,7 +156,7 @@ export function ProjectsSection({
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => onChangeSource(tab.id)}
+                  onClick={() => setActiveSource(tab.id)}
                   className={`px-3.5 py-2 min-h-[40px] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 ${
                     isActive
                       ? 'bg-white text-slate-900 shadow-xs'
@@ -306,28 +289,13 @@ export function ProjectsSection({
 
                   {/* Action Footer */}
                   <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                      {exercise.source === 'video' && exercise.linkedLectureId && (
-                        <button
-                          type="button"
-                          onClick={() => onJumpToLecture(exercise.linkedLectureId!)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 hover:text-sky-900 whitespace-nowrap shrink-0"
-                        >
-                          <PlayCircle className="w-3.5 h-3.5" />
-                          <span>Watch Lecture {exercise.linkedLectureNum}</span>
-                        </button>
-                      )}
-                      {exercise.source === 'book' && exercise.linkedChapter && (
-                        <button
-                          type="button"
-                          onClick={() => onJumpToChapter(exercise.linkedChapter!)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 hover:text-sky-900 whitespace-nowrap shrink-0"
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                          <span>Read Chapter {exercise.linkedChapter}</span>
-                        </button>
-                      )}
-                    </div>
+                    <span className="text-xs text-slate-500">
+                      {exercise.source === 'video' && exercise.linkedLectureNum
+                        ? `Pairs with Video Lecture ${exercise.linkedLectureNum}`
+                        : exercise.linkedChapter
+                          ? `Pairs with Book Chapter ${exercise.linkedChapter}`
+                          : exercise.difficulty}
+                    </span>
 
                     <button
                       type="button"
@@ -414,37 +382,6 @@ export function ProjectsSection({
                       <span>$ cargo run</span>
                     </div>
                     {selectedExercise.expectedOutput}
-                  </div>
-
-                  <div className="flex flex-col gap-2 pt-1">
-                    {selectedExercise.linkedLectureId && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const id = selectedExercise.linkedLectureId!;
-                          setSelectedExercise(null);
-                          onJumpToLecture(id);
-                        }}
-                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[38px] text-xs font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors whitespace-nowrap"
-                      >
-                        <PlayCircle className="w-3.5 h-3.5" />
-                        <span>Watch Lecture {selectedExercise.linkedLectureNum}</span>
-                      </button>
-                    )}
-                    {selectedExercise.linkedChapter && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const ch = selectedExercise.linkedChapter!;
-                          setSelectedExercise(null);
-                          onJumpToChapter(ch);
-                        }}
-                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[38px] text-xs font-medium text-orange-800 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-lg transition-colors whitespace-nowrap"
-                      >
-                        <BookOpen className="w-3.5 h-3.5" />
-                        <span>Read Book Chapter {selectedExercise.linkedChapter}</span>
-                      </button>
-                    )}
                   </div>
                 </div>
               </div>

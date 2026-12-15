@@ -1,20 +1,17 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { BookOpen, Code2, Cpu, PlayCircle } from 'lucide-react';
-import { ExerciseSource, HERO_MEDIA, HERO_METRICS } from '../data/portfolioData';
+import { Cpu } from 'lucide-react';
+import { HERO_MEDIA, HERO_METRICS } from '../data/portfolioData';
 
-interface HeroSectionProps {
-  onSelectExerciseTrack: (source: ExerciseSource) => void;
-}
-
-export function HeroSection({ onSelectExerciseTrack }: HeroSectionProps) {
+export function HeroSection() {
   const [imgFailed, setImgFailed] = useState(false);
 
   const marqueeItems = [
     'Start from Zero · No Experience Needed',
     '12 Ordered Video Lectures',
     'Complete 21-Chapter Rust Book',
-    'Video & Book Practice Exercises',
+    '16 Syntax & Terminology Flashcards',
+    'Detailed Beginner Study Notes',
     'University of Nairobi · Microprocessor Tech & Instrumentation',
   ];
 
@@ -53,7 +50,7 @@ export function HeroSection({ onSelectExerciseTrack }: HeroSectionProps) {
         className="pointer-events-none absolute bottom-10 left-1/3 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl"
       />
 
-      <div className="relative max-w-6xl mx-auto px-6 pt-12 pb-10 lg:pt-16 lg:pb-14">
+      <div className="relative max-w-6xl mx-auto px-6 pt-12 pb-12 lg:pt-16 lg:pb-16">
         {/* Split-Screen Hero */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           <motion.div
@@ -73,38 +70,32 @@ export function HeroSection({ onSelectExerciseTrack }: HeroSectionProps) {
                   textWrap: 'balance',
                 }}
               >
-                Learn Rust step by step, through videos or the book.
+                Learn Rust step by step, one focused tab at a time.
               </h1>
-              <p className="text-base leading-relaxed text-slate-300 max-w-xl mb-8">
-                New to Rust? Pick your lane and start right away. Watch the 12 ordered video
-                lectures, read all 21 chapters of the Rust Book in plain English, and practice
-                with simple beginner exercises saved to your own private study path.
+              <p className="text-base leading-relaxed text-slate-300 max-w-xl mb-6">
+                New to Rust? Every section has its own dedicated workspace in the top bar—so you
+                can focus cleanly on exercises, read the full 21-chapter book in plain English,
+                watch all 12 video lectures, practice flashcards, or review detailed study notes
+                without distractions.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href="#videos"
-                className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] text-sm font-medium text-white bg-orange-600 hover:bg-orange-500 rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B111A] focus-visible:ring-orange-500"
-              >
-                <PlayCircle className="w-4 h-4" />
-                <span>Watch Lectures 1–12</span>
-              </a>
-              <a
-                href="#book"
-                className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] text-sm font-medium text-slate-100 bg-slate-900/90 border border-slate-700 hover:border-sky-500/60 hover:bg-slate-800 rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-              >
-                <BookOpen className="w-4 h-4 text-sky-400" />
-                <span>Read the Book</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => onSelectExerciseTrack('video')}
-                className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] text-sm font-medium text-emerald-200 bg-emerald-950/50 border border-emerald-500/40 hover:bg-emerald-900/50 rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-              >
-                <Code2 className="w-4 h-4 text-emerald-400" />
-                <span>Practice Exercises</span>
-              </button>
+            <div className="p-4 rounded-xl border border-slate-800 bg-[#111927]/90 space-y-2">
+              <p className="text-xs font-semibold text-orange-400">
+                How to use this workspace
+              </p>
+              <p className="text-xs sm:text-sm leading-relaxed text-slate-300">
+                Use the top navigation buttons above to switch directly between{' '}
+                <span className="text-white font-medium">Exercises</span>,{' '}
+                <span className="text-white font-medium">The Book</span>,{' '}
+                <span className="text-white font-medium">Quiz</span>,{' '}
+                <span className="text-white font-medium">Sandbox</span>,{' '}
+                <span className="text-white font-medium">Videos</span>,{' '}
+                <span className="text-white font-medium">Roadmap</span>,{' '}
+                <span className="text-white font-medium">Memory Lab</span>,{' '}
+                <span className="text-white font-medium">Flashcards</span>, and{' '}
+                <span className="text-white font-medium">Notes</span>.
+              </p>
             </div>
           </motion.div>
 

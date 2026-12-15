@@ -100,7 +100,7 @@ export function OwnershipLabSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-amber-400 mb-2">
-              05. Visual Memory Playground
+              Visual Memory Playground
             </p>
             <h2
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white"

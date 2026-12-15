@@ -1,36 +1,47 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   BookOpen,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Circle,
+  Code2,
   Copy,
   Cpu,
+  ExternalLink,
   HelpCircle,
+  ListChecks,
   Lock,
   LogIn,
+  Play,
+  RotateCcw,
   Search,
+  Video,
 } from 'lucide-react';
 import {
   BOOK_PARTS,
   RUST_BOOK_CHAPTERS,
   RustBookChapter,
 } from '../data/rustBookData';
+import {
+  COURSE_LECTURES,
+  extractVideoId,
+  getLectureForChapter,
+  parseYouTubeUrl,
+  VideoEntry,
+} from '../data/videoLecturesData';
 import { useLearningPath } from '../context/LearningPathContext';
 
-interface RustBookSectionProps {
-  activeChapterNum?: number;
-  onSelectChapterNum?: (chapterNum: number) => void;
-  onJumpToBookExercises?: () => void;
+interface CustomChapterVideo {
+  title: string;
+  embedUrl: string;
+  watchUrl: string;
+  lectureId?: string;
 }
 
-export function RustBookSection({
-  activeChapterNum: controlledChapterNum,
-  onSelectChapterNum,
-  onJumpToBookExercises,
-}: RustBookSectionProps = {}) {
+export function RustBookSection() {
   const {
     authReady,
     user,
@@ -40,17 +51,71 @@ export function RustBookSection({
     answerChapterQuiz,
   } = useLearningPath();
 
+  const chapterVideoStorageKey = `darth_rustic_chapter_videos_v1_${user?.uid || 'guest'}`;
+
   const [selectedPart, setSelectedPart] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [internalChapterNum, setInternalChapterNum] = useState<number>(1);
-  const activeChapterNum = controlledChapterNum ?? internalChapterNum;
-  const setActiveChapterNum = (next: number | ((prev: number) => number)) => {
-    const resolved =
-      typeof next === 'function' ? next(activeChapterNum) : next;
-    setInternalChapterNum(resolved);
-    onSelectChapterNum?.(resolved);
-  };
+  const [activeChapterNum, setActiveChapterNum] = useState<number>(1);
   const [copiedChapter, setCopiedChapter] = useState<number | null>(null);
+
+  const [customVideos, setCustomVideos] = useState<Record<string, CustomChapterVideo>>({});
+  const [resolvedTitles, setResolvedTitles] = useState<Record<string, string>>({});
+  const [showVideoEditor, setShowVideoEditor] = useState(false);
+  const [customUrlInput, setCustomUrlInput] = useState('');
+  const [customTitleInput, setCustomTitleInput] = useState('');
+  const [videoUrlError, setVideoUrlError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(chapterVideoStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, CustomChapterVideo>;
+        if (parsed && typeof parsed === 'object') {
+          setCustomVideos(parsed);
+          return;
+        }
+      }
+      setCustomVideos({});
+    } catch {
+      setCustomVideos({});
+    }
+  }, [chapterVideoStorageKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchTitles() {
+      const results = await Promise.allSettled(
+        COURSE_LECTURES.map(async (lecture) => {
+          const videoId = extractVideoId(lecture.embedUrl);
+          if (!videoId) return null;
+          const cleanWatch = `https://www.youtube.com/watch?v=${videoId}`;
+          const res = await fetch(
+            `https://www.youtube.com/oembed?url=${encodeURIComponent(cleanWatch)}&format=json`
+          );
+          if (!res.ok) return null;
+          const data = (await res.json()) as { title?: string };
+          return data.title ? { id: lecture.id, title: data.title } : null;
+        })
+      );
+
+      if (cancelled) return;
+      const titleMap: Record<string, string> = {};
+      for (const result of results) {
+        if (result.status === 'fulfilled' && result.value) {
+          titleMap[result.value.id] = result.value.title;
+        }
+      }
+      if (Object.keys(titleMap).length > 0) {
+        setResolvedTitles(titleMap);
+      }
+    }
+
+    void fetchTitles();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const readSet = useMemo(
     () => new Set(learning.readChapters),
@@ -66,6 +131,11 @@ export function RustBookSection({
           ch.title.toLowerCase().includes(q) ||
           ch.summary.toLowerCase().includes(q) ||
           ch.instrumentationBridge.toLowerCase().includes(q) ||
+          ch.sections.some(
+            (s) =>
+              s.heading.toLowerCase().includes(q) ||
+              s.body.toLowerCase().includes(q)
+          ) ||
           `chapter ${ch.number}`.includes(q)
         );
       }
@@ -76,6 +146,103 @@ export function RustBookSection({
   const activeChapter: RustBookChapter =
     RUST_BOOK_CHAPTERS.find((c) => c.number === activeChapterNum) ||
     RUST_BOOK_CHAPTERS[0];
+
+  const defaultLecture: VideoEntry = getLectureForChapter(activeChapter.number);
+  const savedOverride = customVideos[String(activeChapter.number)];
+
+  const activeVideoDisplay = useMemo(() => {
+    if (savedOverride) {
+      const matchedLecture = savedOverride.lectureId
+        ? COURSE_LECTURES.find((l) => l.id === savedOverride.lectureId)
+        : undefined;
+      const resolvedLectureTitle =
+        matchedLecture && resolvedTitles[matchedLecture.id]
+          ? `Lecture ${matchedLecture.lectureNumber}: ${resolvedTitles[matchedLecture.id]}`
+          : savedOverride.title;
+      return {
+        title: resolvedLectureTitle,
+        embedUrl: savedOverride.embedUrl,
+        watchUrl: savedOverride.watchUrl,
+        isCustom: true,
+      };
+    }
+
+    const fetchedTitle = resolvedTitles[defaultLecture.id];
+    const title =
+      defaultLecture.lectureNumber && fetchedTitle
+        ? `Lecture ${defaultLecture.lectureNumber}: ${fetchedTitle}`
+        : defaultLecture.title;
+
+    return {
+      title,
+      embedUrl: defaultLecture.embedUrl,
+      watchUrl: defaultLecture.watchUrl,
+      isCustom: false,
+    };
+  }, [defaultLecture, resolvedTitles, savedOverride]);
+
+  const persistChapterVideos = (next: Record<string, CustomChapterVideo>) => {
+    setCustomVideos(next);
+    try {
+      localStorage.setItem(chapterVideoStorageKey, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota issues
+    }
+  };
+
+  const handleAssignLecture = (lectureId: string) => {
+    const lecture = COURSE_LECTURES.find((l) => l.id === lectureId);
+    if (!lecture) return;
+    const next = {
+      ...customVideos,
+      [String(activeChapter.number)]: {
+        title: lecture.title,
+        embedUrl: lecture.embedUrl,
+        watchUrl: lecture.watchUrl,
+        lectureId: lecture.id,
+      },
+    };
+    persistChapterVideos(next);
+    setVideoUrlError(null);
+  };
+
+  const handleSaveCustomChapterVideo = (e: React.FormEvent) => {
+    e.preventDefault();
+    setVideoUrlError(null);
+
+    const parsed = parseYouTubeUrl(customUrlInput);
+    if (!parsed) {
+      setVideoUrlError(
+        'Please paste a valid YouTube video URL (for example: https://www.youtube.com/watch?v=...).'
+      );
+      return;
+    }
+
+    const label =
+      customTitleInput.trim() ||
+      `Chapter ${activeChapter.number} Video (${parsed.id})`;
+
+    const next = {
+      ...customVideos,
+      [String(activeChapter.number)]: {
+        title: label,
+        embedUrl: parsed.embedUrl,
+        watchUrl: parsed.watchUrl,
+      },
+    };
+    persistChapterVideos(next);
+    setCustomUrlInput('');
+    setCustomTitleInput('');
+    setShowVideoEditor(false);
+  };
+
+  const handleResetChapterVideo = () => {
+    const next = { ...customVideos };
+    delete next[String(activeChapter.number)];
+    persistChapterVideos(next);
+    setShowVideoEditor(false);
+    setVideoUrlError(null);
+  };
 
   const isCurrentRead = Boolean(user) && readSet.has(activeChapter.number);
   const selectedQuizIdx = user
@@ -107,24 +274,24 @@ export function RustBookSection({
   };
 
   return (
-    <section id="book" className="py-16 lg:py-24 border-b border-slate-200 bg-white">
+    <section id="book" className="py-12 lg:py-16 bg-white">
       <div className="max-w-6xl mx-auto px-6">
         {/* Section Header + Personal Book Progress */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-orange-700 mb-2">
-              02. The Whole Rust Book Made Simple (Chapters 1–21)
+              The Rust Programming Language · Chapters 1–21
             </p>
             <h2
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900"
               style={{ textWrap: 'balance' }}
             >
-              All 21 chapters in plain English, plus microprocessor lab tips
+              Every chapter explained in detail—with its matching video lesson
             </h2>
             <p className="text-sm leading-relaxed text-slate-600 mt-3">
-              Start at Chapter 1 and go at your own pace. Every chapter summarizes the big idea,
-              shows a tiny code example, links it to your UoN Microprocessor &amp; Instrumentation
-              labs, and ends with one quick check question.
+              Each chapter pairs a plain-English lesson, line-by-line code walkthrough, common
+              beginner error guide, and UoN lab bridge with a companion video lecture—and you can
+              swap in new YouTube videos for any chapter anytime.
             </p>
           </div>
 
@@ -217,7 +384,7 @@ export function RustBookSection({
         {/* Two-Pane Interactive Book Reader */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Pane: Chapter Directory */}
-          <div className="lg:col-span-4 border border-slate-200 rounded-2xl bg-slate-50/70 overflow-hidden">
+          <div className="lg:col-span-4 border border-slate-200 rounded-2xl bg-slate-50/70 overflow-hidden lg:sticky lg:top-20">
             <div className="px-4 py-3 border-b border-slate-200 bg-slate-100/70 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-800">
                 Table of Contents
@@ -227,15 +394,21 @@ export function RustBookSection({
               </span>
             </div>
 
-            <div className="max-h-[560px] overflow-y-auto divide-y divide-slate-200/80">
+            <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-200/80">
               {filteredChapters.map((ch) => {
                 const isActive = ch.number === activeChapter.number;
                 const isDone = Boolean(user) && readSet.has(ch.number);
+                const chDefaultLec = getLectureForChapter(ch.number);
+                const hasCustom = Boolean(customVideos[String(ch.number)]);
                 return (
                   <button
                     key={ch.number}
                     type="button"
-                    onClick={() => setActiveChapterNum(ch.number)}
+                    onClick={() => {
+                      setActiveChapterNum(ch.number);
+                      setShowVideoEditor(false);
+                      setVideoUrlError(null);
+                    }}
                     className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-600 ${
                       isActive
                         ? 'bg-white text-slate-900'
@@ -256,7 +429,10 @@ export function RustBookSection({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
                         <span className="tabular-nums">Ch. {ch.number}</span>
-                        <span className="tabular-nums">{ch.readMinutes} min</span>
+                        <span className="tabular-nums">
+                          {hasCustom ? 'Custom Video' : `Lec. ${chDefaultLec.lectureNumber}`} ·{' '}
+                          {ch.readMinutes}m
+                        </span>
                       </div>
                       <p
                         className={`text-sm font-medium leading-snug mt-0.5 ${
@@ -278,7 +454,7 @@ export function RustBookSection({
             </div>
           </div>
 
-          {/* Right Pane: Active Chapter Study Monograph */}
+          {/* Right Pane: Active Chapter Deep Study Monograph */}
           <article className="lg:col-span-8 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
             <div className="px-6 py-5 border-b border-slate-200 bg-gradient-to-r from-slate-50 via-white to-sky-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -331,25 +507,285 @@ export function RustBookSection({
             </div>
 
             <div className="p-6 space-y-6">
-              <p className="text-sm sm:text-base leading-relaxed text-slate-700">
-                {activeChapter.summary}
-              </p>
+              {/* Chapter Big-Picture Summary */}
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  What This Chapter Is Really About
+                </p>
+                <p className="text-sm sm:text-base leading-relaxed text-slate-800">
+                  {activeChapter.summary}
+                </p>
+              </div>
 
-              {/* Core Chapter Sections */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {activeChapter.sections.map((sec) => (
-                  <div
-                    key={sec.heading}
-                    className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5"
-                  >
-                    <h4 className="font-display text-sm font-bold text-slate-900">
-                      {sec.heading}
-                    </h4>
-                    <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
-                      {sec.body}
+              {/* Chapter Companion Video Player */}
+              <div className="rounded-2xl border border-slate-800 bg-[#0F172A] text-slate-100 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Video className="w-4 h-4 text-orange-400 shrink-0" />
+                    <span className="text-xs font-semibold text-white truncate">
+                      Chapter {activeChapter.number} Companion Video · {activeVideoDisplay.title}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <a
+                      href={activeVideoDisplay.watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>YouTube</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowVideoEditor((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-orange-200 hover:text-white bg-orange-950/60 hover:bg-orange-900/70 border border-orange-500/40 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Play className="w-3 h-3" />
+                      <span>{showVideoEditor ? 'Close Video Picker' : 'Change / Add Video'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {showVideoEditor && (
+                  <div className="p-4 border-b border-slate-800 bg-[#151F30] space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-1 flex-1">
+                        <label
+                          htmlFor="chapter-lecture-select"
+                          className="block text-[11px] font-medium text-slate-300"
+                        >
+                          Switch to another lecture from your 12-video playlist
+                        </label>
+                        <select
+                          id="chapter-lecture-select"
+                          value={
+                            savedOverride?.lectureId || defaultLecture.id
+                          }
+                          onChange={(e) => handleAssignLecture(e.target.value)}
+                          className="w-full px-3 py-2 text-xs bg-[#0B111A] border border-slate-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                        >
+                          {COURSE_LECTURES.map((lec) => (
+                            <option key={lec.id} value={lec.id}>
+                              {lec.lectureNumber && resolvedTitles[lec.id]
+                                ? `Lecture ${lec.lectureNumber}: ${resolvedTitles[lec.id]}`
+                                : lec.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {activeVideoDisplay.isCustom && (
+                        <button
+                          type="button"
+                          onClick={handleResetChapterVideo}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg self-start sm:self-end whitespace-nowrap shrink-0"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>Reset to Default</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <form
+                      onSubmit={handleSaveCustomChapterVideo}
+                      className="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
+                    >
+                      <div className="sm:col-span-5">
+                        <label
+                          htmlFor="chapter-custom-yt-url"
+                          className="block text-[11px] font-medium text-slate-300 mb-1"
+                        >
+                          Or paste a new YouTube URL for Chapter {activeChapter.number}
+                        </label>
+                        <input
+                          id="chapter-custom-yt-url"
+                          type="url"
+                          required
+                          value={customUrlInput}
+                          onChange={(e) => setCustomUrlInput(e.target.value)}
+                          placeholder="https://www.youtube.com/watch?v=..."
+                          className="w-full px-3 py-2 text-xs bg-[#0B111A] border border-slate-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                        />
+                      </div>
+                      <div className="sm:col-span-4">
+                        <label
+                          htmlFor="chapter-custom-yt-title"
+                          className="block text-[11px] font-medium text-slate-300 mb-1"
+                        >
+                          Video Title (optional)
+                        </label>
+                        <input
+                          id="chapter-custom-yt-title"
+                          type="text"
+                          value={customTitleInput}
+                          onChange={(e) => setCustomTitleInput(e.target.value)}
+                          placeholder={`Ch. ${activeChapter.number} Tutorial`}
+                          className="w-full px-3 py-2 text-xs bg-[#0B111A] border border-slate-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <button
+                          type="submit"
+                          className="w-full px-3 py-2 min-h-[34px] text-xs font-medium text-white bg-orange-600 hover:bg-orange-500 rounded-lg transition-colors whitespace-nowrap"
+                        >
+                          Save Video
+                        </button>
+                      </div>
+                      {videoUrlError && (
+                        <p className="sm:col-span-12 text-xs text-red-300">
+                          {videoUrlError}
+                        </p>
+                      )}
+                    </form>
+                  </div>
+                )}
+
+                <div className="aspect-video w-full bg-black">
+                  <iframe
+                    key={`${activeChapter.number}-${activeVideoDisplay.embedUrl}`}
+                    src={activeVideoDisplay.embedUrl}
+                    title={`Chapter ${activeChapter.number}: ${activeVideoDisplay.title}`}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+
+              {/* Detailed Plain-English Lesson Sections */}
+              <div className="space-y-3">
+                <h4 className="font-display text-sm font-bold text-slate-900">
+                  Detailed Step-by-Step Breakdown
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {activeChapter.sections.map((sec) => (
+                    <div
+                      key={sec.heading}
+                      className="p-4 rounded-xl border border-slate-200 bg-white space-y-2"
+                    >
+                      <h5 className="font-display text-sm font-bold text-slate-900">
+                        {sec.heading}
+                      </h5>
+                      <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
+                        {sec.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Annotated Code Specimen + Line-by-Line English Walkthrough */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm font-display font-bold text-slate-900">
+                  <Code2 className="w-4 h-4 text-orange-600 shrink-0" />
+                  <h4>Example Code &amp; Line-by-Line Translation</h4>
+                </div>
+
+                <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#0F1722]">
+                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800">
+                    <span className="text-xs font-mono text-slate-300 truncate">
+                      {activeChapter.codeTitle}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopyCode(activeChapter.number, activeChapter.codeSnippet)
+                      }
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 rounded transition-colors shrink-0"
+                    >
+                      {copiedChapter === activeChapter.number ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy snippet</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <pre className="p-4 text-xs font-mono leading-relaxed text-slate-100 overflow-x-auto">
+                    <code>{activeChapter.codeSnippet}</code>
+                  </pre>
+                </div>
+
+                {/* Line-by-Line Decoder Table */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-100/80">
+                    <span className="text-xs font-semibold text-slate-800">
+                      What Each Line Means in Plain English
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-200/80">
+                    {activeChapter.codeWalkthrough.map((step, idx) => (
+                      <div
+                        key={`${activeChapter.number}-line-${idx}`}
+                        className="p-3.5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-start"
+                      >
+                        <code className="md:col-span-5 text-xs font-mono text-sky-900 bg-sky-50 border border-sky-200/80 rounded-lg px-2.5 py-1.5 overflow-x-auto block">
+                          {step.line}
+                        </code>
+                        <p className="md:col-span-7 text-xs sm:text-sm leading-relaxed text-slate-700">
+                          {step.explanation}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Common Beginner Mistake & How to Fix It */}
+              <div className="p-5 rounded-xl border border-amber-200 bg-amber-50/60 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-semibold text-amber-900">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>Common Beginner Mistake: {activeChapter.commonMistake.title}</span>
+                </div>
+                <pre className="p-3.5 rounded-lg bg-[#0F1722] border border-slate-800 text-xs font-mono leading-relaxed text-amber-200 overflow-x-auto">
+                  <code>{activeChapter.commonMistake.wrongCode}</code>
+                </pre>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  <div className="p-3 rounded-lg bg-white border border-amber-200/80 space-y-1">
+                    <p className="text-[11px] font-semibold text-amber-900">
+                      Why Rust stops this
+                    </p>
+                    <p className="text-xs leading-relaxed text-slate-700">
+                      {activeChapter.commonMistake.whyItFails}
                     </p>
                   </div>
-                ))}
+                  <div className="p-3 rounded-lg bg-white border border-emerald-200 space-y-1">
+                    <p className="text-[11px] font-semibold text-emerald-900">
+                      How to fix it
+                    </p>
+                    <p className="text-xs leading-relaxed text-slate-700">
+                      {activeChapter.commonMistake.fix}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Key Takeaways Checklist */}
+              <div className="p-5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-900">
+                  <ListChecks className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <span>Key Rules to Remember Before Moving On</span>
+                </div>
+                <ul className="space-y-2">
+                  {activeChapter.keyTakeaways.map((point, idx) => (
+                    <li
+                      key={`${activeChapter.number}-takeaway-${idx}`}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-slate-700"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               {/* UoN Microprocessor Technology & Instrumentation Bridge */}
@@ -363,37 +799,6 @@ export function RustBookSection({
                 <p className="text-sm leading-relaxed text-slate-700">
                   {activeChapter.instrumentationBridge}
                 </p>
-              </div>
-
-              {/* Annotated Code Specimen */}
-              <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#0F1722]">
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800">
-                  <span className="text-xs font-mono text-slate-300 truncate">
-                    {activeChapter.codeTitle}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopyCode(activeChapter.number, activeChapter.codeSnippet)
-                    }
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 rounded transition-colors shrink-0"
-                  >
-                    {copiedChapter === activeChapter.number ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy snippet</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-                <pre className="p-4 text-xs font-mono leading-relaxed text-slate-100 overflow-x-auto">
-                  <code>{activeChapter.codeSnippet}</code>
-                </pre>
               </div>
 
               {/* Chapter Concept Check Quiz */}
@@ -468,43 +873,35 @@ export function RustBookSection({
                 )}
               </div>
 
-              {/* Prev / Practice / Next Chapter Navigation */}
-              <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              {/* Prev / Next Chapter Navigation (within The Book tab only) */}
+              <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   disabled={activeChapter.number <= 1}
-                  onClick={() => setActiveChapterNum((n) => Math.max(1, n - 1))}
+                  onClick={() => {
+                    setActiveChapterNum((n) => Math.max(1, n - 1));
+                    setShowVideoEditor(false);
+                  }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Previous Chapter</span>
                 </button>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {onJumpToBookExercises && (
-                    <button
-                      type="button"
-                      onClick={onJumpToBookExercises}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <span>Practice Book Exercises</span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={activeChapter.number >= RUST_BOOK_CHAPTERS.length}
-                    onClick={() =>
-                      setActiveChapterNum((n) =>
-                        Math.min(RUST_BOOK_CHAPTERS.length, n + 1)
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <span>Next Chapter</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={activeChapter.number >= RUST_BOOK_CHAPTERS.length}
+                  onClick={() => {
+                    setActiveChapterNum((n) =>
+                      Math.min(RUST_BOOK_CHAPTERS.length, n + 1)
+                    );
+                    setShowVideoEditor(false);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Next Chapter</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </article>
